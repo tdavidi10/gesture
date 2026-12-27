@@ -261,6 +261,8 @@
 
   const BUTTONS = { fixed: 143, scaled: 45 };
   const TAIL = 84;
+  const HAND_HELD = 1800;
+  const SAVED_REST = 5000;
 
   const braceletShape = ({ size, spot }) => {
     const { width, height, unit } = size;
@@ -279,6 +281,7 @@
     const LOOSE = 9;
     let word = null;
     let slack = null;
+    let pearls = [];
     const center = () => ({ x: size.width / 2, y: braceletShape(film).y });
     const radius = () => {
       const snug = 1 - 0.07 * ring.beat;
@@ -340,6 +343,8 @@
           width: mix(2.6, mix(3, 5.4, front), ring.turn) * size.unit, alpha: ring.alpha * mix(1, mix(0.7, 1, front), ring.turn),
         });
       }
+      const left = 1 - ease.soft(clamp(ring.turn * 2.4, 0, 1));
+      for (const i of pearls) Mazal.ink.pearl(ctx, points[i].x, points[i].y, Mazal.ink.SEWN * size.unit, ring.alpha * left);
       tied(ctx);
       if (ring.bow > 0.003) bow(ctx);
     });
@@ -350,6 +355,10 @@
         const near = word.slice(Math.max(0, i - LOOSE), i + LOOSE + 1);
         const middle = axis => near.reduce((sum, at) => sum + at[axis], 0) / near.length;
         return { x: middle('x'), y: middle('y') };
+      });
+      pearls = film.chart.word.map(star => {
+        const at = film.sky.project(star.direction);
+        return word.reduce((best, point, i) => (film.distance(point, at) < film.distance(word[best], at) ? i : best), 0);
       });
     };
 
@@ -372,13 +381,16 @@
     const keep = button(text.keepSky, 'choice choice--main', async () => {
       keep.disabled = true;
       await Mazal.saveKeepsake(film);
-      keep.disabled = false;
+      keep.textContent = text.skySaved;
+      film.buzz(18);
+      scope.wait(SAVED_REST).then(() => (keep.disabled = false), () => {});
     });
     const again = button(text.again, 'choice', () => film.jump('prologue'));
     box.append(keep, again, Mazal.createBeads(film, Object.keys(text.chapters)));
     part('stage').append(box);
     scope.defer(() => box.remove());
     requestAnimationFrame(() => box.classList.add('shown'));
+    scope.wait(1400).then(() => box.classList.add('ready'), () => {});
   };
 
   const prepareVoice = (song, scope) => {
@@ -407,8 +419,11 @@
     play: async (film, scope) => {
       const { chart, sky, spot, text, sound, song, touch } = film;
       const speak = prepareVoice(song, scope);
+      let over = false;
+      let sayGoodbye = () => (over = true);
       song.state.again = false;
       scope.defer(() => (song.state.again = true));
+      scope.defer(song.onEnded(() => sayGoodbye()));
       film.settle({ ...film.view.word(), y: braceletShape(film).y / film.size.height });
       chart.fill();
       Object.assign(chart.look, { word: 0, signs: 0, numerals: 0, tie: 0, day: 1, title: 0, pulse: 0, thread: 1 });
@@ -422,8 +437,7 @@
       scope.defer(bracelet.remove);
       bracelet.take();
       bracelet.ring.alpha = 1;
-      chart.look.thread = 0;
-      scope.to(chart.look, { word: 0 }, 1700, ease.soft);
+      chart.look.word = 0;
       sound.pluck(0.4);
       await scope.to(bracelet.ring, { turn: 1 }, 3600, ease.linear);
       sound.knot(3);
@@ -441,12 +455,15 @@
         film.buzz([34, 266, 40]);
       });
       await scope.wait(9000);
-      let whisper = film.say(scope, text.onMyWay, 'small', spot.under);
-      scope.defer(song.onEnded(() => {
+      const whisper = film.say(scope, over ? text.songEnded : text.onMyWay, 'small', spot.under);
+      sayGoodbye = () => {
+        if (over) return;
+        over = true;
         whisper.leave();
-        whisper = film.say(scope, text.songEnded, 'small', spot.under);
-      }));
+        film.say(scope, text.songEnded, 'small', spot.under);
+      };
       await scope.wait(2600);
+      while (touch.state.down || performance.now() - touch.state.last < HAND_HELD) await scope.wait(200);
       finale(film, scope);
       hand.block.classList.add('staying');
       await scope.task(() => () => {});

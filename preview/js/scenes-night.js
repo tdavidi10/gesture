@@ -5,6 +5,7 @@
   const DRUMS = 140.5;
   const PULL_BACK = 6600;
   const BROWSER_NOTICE = 4300;
+  const FIRST_QUESTION = 3100;
   const scenes = (Mazal.scenes = Mazal.scenes || {});
 
   scenes.prologue = {
@@ -19,9 +20,10 @@
         await film.read(talking, text.prologue, 'line', spot.high, 400);
         film.say(talking, film.isNight() ? text.getReadyByNight : text.getReadyByDay, 'line', spot.high);
       });
+      Mazal.offerReturn(film, scope);
+      await scope.wait(FIRST_QUESTION);
       scope.to(spark, { alpha: 1, waves: 1, aura: 1, size: 5.4 }, 2600, ease.soft);
       film.guide(scope, 9000, film.sparkAt);
-      Mazal.offerReturn(film, scope);
       await film.tap(scope, text.touchTheStar, film.sparkAt, 120);
       talk.close();
       film.song.enter(0, 2.5);
@@ -109,7 +111,7 @@
         hand.end = null;
       }
       const reach = hand.goal === null ? 90 * size.unit : film.distance(root, goalAt());
-      const room = film.spot.hint.y * size.height - root.y - 32 * size.unit;
+      const room = film.spot.hint.y * size.height - root.y - 50 * size.unit;
       const rest = Math.min(104 * size.unit, reach * 0.48, Math.max(38 * size.unit, room)) * hand.slack;
       const length = hand.end ? Math.max(rest, film.distance(root, hand.end) * 1.015) : rest;
       if (hand.slack > 0.01) {
@@ -129,7 +131,7 @@
       Mazal.ink.star(ctx, at.x, at.y, 2.5 * size.unit * breath, hand.beacon * (0.72 + 0.28 * hand.near), 'ivory');
     });
 
-    return { hand, rope, anchor, goalAt, tip, remove };
+    return { hand, rope, anchor, goalAt, tip, remove, helped: false };
   };
 
   const joinStar = (film, scope, grip, i) => scope.task(finish => {
@@ -180,7 +182,10 @@
       const to = grip.goalAt();
       return { x: mix(from.x, to.x, x), y: mix(from.y, to.y, x) };
     });
-    film.offer(inner, 15000, join);
+    film.offer(inner, grip.helped ? 6000 : 15000, () => {
+      grip.helped = true;
+      join();
+    });
     chart.word[i].lit = 0;
     return inner.close;
   });

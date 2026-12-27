@@ -100,6 +100,7 @@
   const tapSleeper = (film, scope, bed, patience) => scope.task(finish => {
     const inner = film.stage.openScope();
     inner.on(bed.sleeper, 'click', finish, false);
+    inner.on(bed.sleeper, 'pointerup', finish, false);
     film.guide(inner, patience, () => centerOf(bed.sleeper));
     film.offer(inner, 14000, finish);
     return inner.close;
@@ -163,7 +164,7 @@
     const { comet } = flyer;
     const { touch, size, sound, text } = film;
     const inner = film.stage.openScope();
-    const home = { x: comet.x, y: comet.y };
+    const home = { x: comet.x / size.width, y: comet.y / size.height };
     let held = false;
     let glow = null;
     let pulse = 0;
@@ -188,8 +189,8 @@
     inner.each((dt, now) => {
       full = clamp(full + (held ? dt / WISH_TIME : -dt / 1400), 0, 1);
       comet.gather = ease.soft(full);
-      comet.x = home.x + Math.sin(now / 1700) * 7 * size.unit;
-      comet.y = home.y + Math.sin(now / 1250) * 6 * size.unit;
+      comet.x = home.x * size.width + Math.sin(now / 1700) * 7 * size.unit;
+      comet.y = home.y * size.height + Math.sin(now / 1250) * 6 * size.unit;
       if (!held) return;
       if (glow) glow.set(full);
       pulse += dt;
@@ -233,6 +234,7 @@
     scope.to(wish.comet, { tail: 0 }, 700, ease.out);
     await scope.to(wish.comet, { size: 9 }, 260, ease.out);
     scope.to(wish.comet, { size: 3.4 }, 1900, ease.inOut);
+    return wish.comet;
   };
 
   scenes.bed = {
@@ -273,7 +275,7 @@
       await holdAndWish(film, scope, flyer);
       hurry.leave();
       how.leave();
-      await sendWish(film, scope, flyer);
+      const wish = await sendWish(film, scope, flyer);
       await film.read(scope, text.wishFlies, 'line', spot.high, 700);
       await film.read(scope, text.wishBelieve, 'line', spot.high, 500);
 
@@ -290,6 +292,7 @@
       film.buzz(12);
       await scope.wait(2600);
       back.leave();
+      scope.to(wish, { alpha: 0 }, 900, ease.soft);
       await scope.wait(500);
       await scope.until(bed.vanish());
     },

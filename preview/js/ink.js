@@ -3,6 +3,7 @@
   const { mix, clamp } = Mazal;
 
   const IVORY = '251,241,220';
+  const SEWN = 4.6;
   const THREAD = { glow: '255,86,72', dark: '#8f1620', core: '#f0413c', light: '#ffa193' };
   const AURA = [[15, 0.016], [11.5, 0.02], [8.6, 0.026], [6.2, 0.034], [4.4, 0.046], [3, 0.06], [2, 0.08]];
 
@@ -412,6 +413,6 @@
   };
 
   Mazal.ink = {
-    IVORY, THREAD, createInk, createRope, createDust, glow, star, thread, cord, knot, pearl, ring, tail, ribbon, straight, sagging, touchRing,
+    IVORY, SEWN, THREAD, createInk, createRope, createDust, glow, star, thread, cord, knot, pearl, ring, tail, ribbon, straight, sagging, touchRing,
   };
 })();

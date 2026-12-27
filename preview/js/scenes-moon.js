@@ -9,6 +9,7 @@
   const START = 0.84;
   const READING_PAUSE = 4000;
   const GLIDE = 130;
+  const TRAIL = 500;
   const KISS_TIME = 11500;
   const SECOND_BEAT = 300;
   const LAST_BEAT = 0.95;
@@ -157,7 +158,7 @@
       await scope.wait(700);
       await monthGoesBy(scope, sky.moon);
       changes.leave();
-      await scope.wait(500);
+      await scope.wait(650);
       await film.read(scope, text.promisesDoNot, 'line', spot.middle, 700);
 
       const rail = createBeadThread(film);
@@ -168,6 +169,7 @@
 
       let lines = [hint];
       let pause = READING_PAUSE;
+      let read = 0;
       for (const [k, [vow, more]] of text.promises.entries()) {
         await slideTo(film, scope, rail, k, pause);
         Object.assign(rail.line, { shake: 7, since: stage.clock.now });
@@ -175,6 +177,7 @@
         sound.knot(k);
         film.buzz([24, 40, 10]);
         scope.to(sky.moon, { phase: PHASES[k + 1] }, 500, ease.out);
+        await scope.wait(Math.max(0, read - stage.clock.now));
         await film.makeWay(scope, lines);
         const first = film.say(scope, vow, 'vow', spot.vow);
         lines = [first];
@@ -182,6 +185,7 @@
         const second = film.say(scope, more, 'soft', spot.more);
         lines.push(second);
         pause = READING_PAUSE + second.count * 170;
+        read = stage.clock.now + 900 + second.count * 260;
         await scope.wait(900);
       }
       scope.to(sky.moon, { halo: 1.4 }, 1800, ease.soft);
@@ -216,9 +220,9 @@
       rings.push(0);
     };
 
-    const remember = (trail, at) => {
-      trail.push(at);
-      if (trail.length > 30) trail.shift();
+    const remember = (trail, at, now) => {
+      trail.push({ ...at, now });
+      while (now - trail[0].now > TRAIL) trail.shift();
     };
 
     const remove = ink.add(30, (ctx, dt, now) => {
@@ -235,8 +239,8 @@
         if (rings[i] >= 1) rings.splice(i, 1);
         else Mazal.ink.ring(ctx, middle.x, middle.y, (20 + 128 * ease.out(rings[i])) * size.unit, 0.4 * (1 - rings[i]) ** 1.6 * pair.alpha);
       }
-      remember(trails.her, her);
-      remember(trails.him, him);
+      remember(trails.her, her, now);
+      remember(trails.him, him, now);
       const glowing = dance * (1 - pair.merged) * pair.alpha;
       Mazal.ink.ribbon(ctx, trails.her, 9 * size.unit, '255,140,116', 0.55 * glowing);
       Mazal.ink.ribbon(ctx, trails.him, 9 * size.unit, '255,226,186', 0.55 * glowing);
@@ -264,9 +268,10 @@
     const lines = [
       { at: 0.13, until: 0.3, message: text.timeStops },
       { at: 0.355, until: 0.53, message: text.worldGone },
-      { at: 0.73, until: 0.985, message: text.everyBeat },
+      { at: 0.69, until: 0.985, message: text.everyBeat },
     ];
     let held = false;
+    let alone = false;
     let wait = 0;
     let shown = null;
     let quiet = false;
@@ -291,6 +296,7 @@
       quiet = true;
     };
     const letGo = () => {
+      if (alone) return;
       held = false;
       if (!hint) hint = film.say(inner, text.holdFinger, 'hint', spot.hint);
       if (quiet && song.time() < LAST_NOTE) song.release(2.2);
@@ -321,10 +327,15 @@
     }));
     inner.defer(touch.on('lift', letGo));
     if (touch.state.down) hold(touch.state);
-    const follow = film.handle(inner, text.holdFinger, () => hold(null));
+    const hideGuide = film.guide(inner, 2200, couple.finger);
+    const holdAlone = () => {
+      alone = true;
+      hideGuide();
+      hold(null);
+    };
+    const follow = film.handle(inner, text.holdFinger, holdAlone);
     inner.each(() => follow(couple.finger()));
-    film.guide(inner, 2200, couple.finger);
-    film.offer(inner, 20000, () => hold(null));
+    film.offer(inner, 20000, holdAlone);
     return inner.close;
   });
 

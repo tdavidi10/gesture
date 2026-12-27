@@ -7,6 +7,8 @@
   const SLOW_FRAME = 24;
   const PACE = { title: 210, line: 130, hand: 95, soft: 45, vow: 80, murmur: 90, verse: 260, hint: 45, small: 60 };
   const CLOSE_ROLL = (155 * Math.PI) / 180;
+  const LEAN = { 8: -0.1 };
+  const PAUSE = 1200;
   const GUIDE_CYCLE = 2800;
 
   const createFilm = root => {
@@ -202,7 +204,7 @@
         const to = chart.word[i].direction;
         const angle = Math.acos(clamp(space.dot(from, to), -1, 1));
         return {
-          turn: space.facing(space.plus(from, to), closeUp(Math.sin(i * 1.9) * 0.24)),
+          turn: space.facing(space.plus(from, to), closeUp(LEAN[i] ?? Math.sin(i * 1.9) * 0.24)),
           reach: clamp((Math.atan(Math.tan(angle / 4) / (size.wide ? 0.4 : 0.54)) * 360) / Math.PI, 24, 56),
           x: 0.5,
           y: size.wide ? 0.58 : 0.6,
@@ -233,8 +235,8 @@
       const inner = stage.openScope();
       const follow = handle(inner, label, () => finish());
       inner.each(() => follow(where()));
-      inner.defer(touch.on('lift', state => {
-        if (distance(state, where()) < radius * size.unit) finish();
+      inner.defer(touch.on('lift', (state, event) => {
+        if (event.type === 'pointerup' && distance(state, where()) < radius * size.unit) finish();
       }));
       return inner.close;
     });
@@ -270,7 +272,9 @@
         onward.tabIndex = visible ? 0 : -1;
       };
       inner.each(() => {
-        if (idleSince(opened) > patience) show(true);
+        const idle = idleSince(opened);
+        const lost = performance.now() - opened > patience * 2;
+        if (idle > patience || (lost && idle > PAUSE)) show(true);
       });
       inner.on(onward, 'click', () => {
         inner.close();
@@ -317,8 +321,7 @@
       history.pushState({ film: true }, '');
     };
 
-    const stayInFilm = (state, event) => {
-      if (event.type !== 'pointerup') return;
+    const stayInFilm = () => {
       fillScreen();
       guardBack();
     };
@@ -335,7 +338,7 @@
       document.addEventListener('visibilitychange', stayAwake);
       fillScreen();
       guardBack();
-      touch.on('lift', stayInFilm);
+      root.addEventListener('pointerup', stayInFilm);
       addEventListener('popstate', () => (guarded = false));
     };
 

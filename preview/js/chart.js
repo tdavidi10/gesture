@@ -9,6 +9,7 @@
   const PARENTS = [null, 0, 1, 1, 3, 3, 5, 6, 7, 8, 9, 10, 11];
   const SLACK_LINK = 6;
   const NUMERALS = ['', 'א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ז׳', 'ח׳', 'ט׳', 'י׳', 'י״א', 'י״ב'];
+  const ASIDE = { x: 25, y: 22 };
   const TOP_LONGITUDE = 85;
   const LABEL_GAP = 8;
 
@@ -119,6 +120,15 @@
       return ink.straight(from, to, bow);
     };
 
+    const kin = word.map((star, i) => word.flatMap((other, j) => (j === star.parent || other.parent === i ? [j] : [])));
+    const openSide = (places, i) => {
+      const { x, y } = places[i];
+      const ways = kin[i].map(j => Math.atan2(places[j].y - y, places[j].x - x)).sort((a, b) => a - b);
+      const gaps = ways.map((way, k) => ({ way, wide: (k + 1 < ways.length ? ways[k + 1] : ways[0] + 2 * Math.PI) - way }));
+      const { way, wide } = gaps.reduce((best, gap) => (gap.wide > best.wide ? gap : best));
+      return way + wide / 2;
+    };
+
     const paintWord = (ctx, project, unit, now) => {
       if (look.word <= 0.003) return;
       const places = word.map(star => project(star.direction));
@@ -133,14 +143,18 @@
       word.forEach((star, i) => {
         if (star.lit <= 0.003) return;
         const at = places[i];
+        const lit = Math.min(1, star.lit);
+        const grown = unit * ease.out(lit);
         const breath = 1 + 0.08 * Math.sin(now / 900 + i * 1.7);
-        ink.star(ctx, at.x, at.y, (3.1 + look.pulse * 0.9) * unit * breath * ease.out(Math.min(1, star.lit)), look.word * Math.min(1, star.lit), i ? 'ivory' : 'warm');
+        if (look.day) ink.pearl(ctx, at.x, at.y, ink.SEWN * grown, look.word * lit);
+        else ink.star(ctx, at.x, at.y, (3.1 + look.pulse * 0.9) * grown * breath, look.word * lit, i ? 'ivory' : 'warm');
         if (star.numeral && look.numerals > 0.01) {
           ctx.font = `400 ${16 * unit}px "Frank Ruhl Libre", serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = `rgba(${ink.IVORY},${0.78 * look.numerals * look.word * star.lit})`;
-          ctx.fillText(star.numeral, at.x + 20 * unit, at.y - 16 * unit);
+          const free = openSide(places, i);
+          ctx.fillText(star.numeral, at.x + Math.cos(free) * ASIDE.x * unit, at.y + Math.sin(free) * ASIDE.y * unit);
         }
       });
     };
