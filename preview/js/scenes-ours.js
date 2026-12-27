@@ -2,7 +2,7 @@
   const Mazal = (window.Mazal = window.Mazal || {});
   const { ease, mix, clamp } = Mazal;
   const scenes = (Mazal.scenes = Mazal.scenes || {});
-  const { CONE } = Mazal.ours;
+  const { TUB, FLAVORS } = Mazal.ours;
   const TURN = Math.PI * 2;
   const SCOOPS = 5;
   const STIRS = 2.4;
@@ -153,38 +153,62 @@
     craft.remove();
   };
 
-  const createCone = film => {
+  const createTub = film => {
     const { ink, size } = film;
-    const look = { alpha: 1, shown: 0, eaten: 0, last: 0, wrap: 0 };
+    const look = { alpha: 1, shown: 0, eaten: 0, last: 0, wrap: 0, shake: 0 };
     const scoops = [];
-    const radius = () => Math.min(size.height * 0.0475, size.width * 0.13);
-    const base = () => ({ x: size.width / 2, y: size.height * mix(0.825, 0.77, look.last), radius: radius() * mix(1, 2.3, look.last), alpha: look.alpha, shown: look.shown, eaten: look.eaten, unit: size.unit });
+    const radius = () => Math.min(size.height * 0.053, size.width * 0.14);
+    const base = () => ({ x: size.width / 2, y: size.height * 0.83, radius: radius(), alpha: look.alpha, shown: look.shown, eaten: look.eaten, unit: size.unit, shake: look.shake });
     const lean = now => Math.sin(now / 560) * 0.0036 * scoops.length + Math.sin(now / 1330) * 0.0022 * scoops.length;
     const spotOf = (i, now) => Mazal.ours.scoopSpot(base(), i, lean(now));
+    const bite = () => {
+      const { x, y, radius: r } = base();
+      return { x, y: y - r * mix(TUB - 0.9, TUB + 2.1, look.last) };
+    };
     const middle = () => {
-      const { x, y, radius: grown } = base();
-      return { x, y: y - grown * CONE * (look.eaten > 0.5 ? (1 - look.eaten) * 0.55 : 0.6) };
+      const { x, y, radius: r } = base();
+      return look.last > 0.4 ? bite() : { x, y: y - r * TUB * 0.5 };
+    };
+    const label = (ctx, i, now) => {
+      const age = clamp((now - scoops[i].since) / 420, 0, 1);
+      if (scoops[i].fall < 1) return;
+      const at = spotOf(i, now);
+      const side = i % 2 ? -1 : 1;
+      ctx.font = `500 ${14 * size.unit}px Heebo, Roboto, Arial, sans-serif`;
+      ctx.textAlign = side > 0 ? 'left' : 'right';
+      ctx.textBaseline = 'middle';
+      ctx.direction = 'ltr';
+      ctx.fillStyle = `rgba(${Mazal.ink.IVORY},${0.84 * look.alpha * scoops[i].alpha * age})`;
+      ctx.fillText(FLAVORS[i].name, at.x + side * radius() * (1.2 + 0.25 * (1 - ease.out(age))), at.y);
     };
     const remove = ink.add(20, (ctx, dt, now) => {
-      const cone = base();
+      const pint = base();
       if (look.last > 0.003) {
-        const at = middle();
+        const at = bite();
         Mazal.ink.glow(ctx, 'warm', at.x, at.y, 128 * size.unit * (1 + 0.08 * Math.sin(now / 300)), 0.75 * look.last * look.alpha);
       }
-      Mazal.ours.cone(ctx, cone);
-      if (look.wrap > 0.01) Mazal.ours.wrap(ctx, { ...cone, alpha: look.alpha * look.wrap }, look.wrap);
+      Mazal.ours.tubInside(ctx, pint);
+      if (look.last > 0.003) {
+        const at = bite();
+        const grown = pint.radius * 0.94;
+        Mazal.ours.lastSpoon(ctx, { ...at, foot: pint.y - pint.radius, radius: grown, alpha: look.alpha });
+        Mazal.ours.scoop(ctx, at.x, at.y - grown * 0.3, grown * 0.84, 0, look.alpha, 0);
+      }
       scoops.forEach((scoop, i) => {
         const at = spotOf(i, now);
         const age = (now - scoop.since) / 1000;
         const squash = scoop.fall < 1 ? -0.07 : 0.24 * Math.exp(-age * 5) * Math.cos(age * 21);
         const drop = (1 - scoop.fall) * 300 * size.unit;
-        Mazal.ours.scoop(ctx, at.x, at.y - drop, cone.radius * scoop.size, i, look.alpha * scoop.alpha, squash);
+        Mazal.ours.scoop(ctx, at.x, at.y - drop, pint.radius * scoop.size, i, look.alpha * scoop.alpha, squash);
+        label(ctx, i, now);
       });
+      Mazal.ours.tub(ctx, pint);
+      if (look.wrap > 0.01) Mazal.ours.wrap(ctx, { ...pint, alpha: look.alpha * look.wrap }, look.wrap);
     });
     return { look, scoops, radius, spotOf, middle, remove };
   };
 
-  const tapCone = (film, scope, treat, label, patience) => scope.task(finish => {
+  const tapTub = (film, scope, treat, label, patience) => scope.task(finish => {
     const { touch, size } = film;
     const inner = film.stage.openScope();
     const go = () => {
@@ -229,19 +253,19 @@
       treat.scoops.pop();
       await scope.wait(70);
     }
-    scope.to(treat.look, { wrap: 0 }, 260, ease.out);
-    for (const goal of [0.3, 0.55, 0.72]) {
+    for (const [i, goal] of [0.4, 0.7, 1].entries()) {
       sound.pluck(0.3);
       film.buzz(9);
-      await scope.to(treat.look, { eaten: goal }, 170, ease.out);
-      await scope.wait(150);
+      scope.to(treat.look, { eaten: goal }, 170, ease.out);
+      await scope.to(treat.look, { shake: i % 2 ? -0.05 : 0.05 }, 110, ease.out);
+      await scope.to(treat.look, { shake: 0 }, 150, ease.soft);
     }
   };
 
   const iceCream = async (film, scope) => {
     const { sound, spot, dust, size } = film;
     const text = film.text.ours.iceCream;
-    const treat = createCone(film);
+    const treat = createTub(film);
     scope.defer(treat.remove);
     const name = title(film, scope, text.name);
     sound.star(4);
@@ -254,7 +278,7 @@
     const hint = film.say(scope, text.hint, 'hint', spot.hint);
     let count = null;
     for (const [i, message] of text.counts.entries()) {
-      await tapCone(film, scope, treat, text.hint, i ? 1700 : 1200);
+      await tapTub(film, scope, treat, text.hint, i ? 1700 : 1200);
       hint.leave();
       if (count) count.makeWay();
       const landing = addScoop(film, scope, treat);
@@ -274,7 +298,7 @@
     const love = film.say(scope, text.love, 'hand', spot.high);
     await scope.wait(1500);
     const take = film.say(scope, text.take, 'hint', spot.hint);
-    await tapCone(film, scope, treat, text.take, 900);
+    await tapTub(film, scope, treat, text.take, 900);
     take.leave();
     const at = treat.middle();
     dust.burst(at.x, at.y, 40, 260 * size.unit, 'warm');
@@ -448,7 +472,7 @@
 
   const together = async (film, scope) => {
     const { ink, size, spot, sound, text } = film;
-    const all = { alpha: 1, plane: 0, cone: 0, pan: 0, thread: 0 };
+    const all = { alpha: 1, plane: 0, tub: 0, pan: 0, thread: 0 };
     const places = () => {
       const near = size.wide ? 0.16 : 0.31;
       const height = size.height * (size.wide ? 0.6 : 0.56);
@@ -468,25 +492,26 @@
       const drawn = Math.max(2, Math.ceil(garland.length * all.thread));
       if (all.thread > 0.01) Mazal.ink.thread(ctx, garland.slice(0, drawn), { width: 2.5 * u, alpha: all.alpha, glow: 0.9 });
       Mazal.ours.plane(ctx, { x: air.x, y: air.y + bob(0), size: 42 * u, turn: -0.5, alpha: all.alpha, shown: all.plane, unit: u });
-      const cone = { x: sweet.x, y: sweet.y + 46 * u + bob(1), radius: 17 * u, alpha: all.alpha, shown: all.cone, eaten: 0, unit: u * 0.8 };
-      Mazal.ours.cone(ctx, cone);
-      for (let i = 0; i < 3; i++) {
-        const grown = clamp(all.cone * 4 - 1.4 - i * 0.7, 0, 1);
-        const at = Mazal.ours.scoopSpot(cone, i, 0);
-        if (grown > 0) Mazal.ours.scoop(ctx, at.x, at.y, cone.radius * ease.back(grown), i, all.alpha * grown, 0);
+      const pint = { x: sweet.x, y: sweet.y + 46 * u + bob(1), radius: 21 * u, alpha: all.alpha, shown: all.tub, eaten: 0, unit: u * 0.8, shake: 0 };
+      Mazal.ours.tubInside(ctx, pint);
+      for (let i = 0; i < 2; i++) {
+        const grown = clamp(all.tub * 4 - 1.4 - i * 0.7, 0, 1);
+        const at = Mazal.ours.scoopSpot(pint, i, 0);
+        if (grown > 0) Mazal.ours.scoop(ctx, at.x, at.y, pint.radius * ease.back(grown), i, all.alpha * grown, 0);
       }
+      Mazal.ours.tub(ctx, pint);
       Mazal.ours.pan(ctx, { x: stove.x - 7 * u, y: stove.y - 4 * u + bob(2), radius: 37 * u, alpha: all.alpha, shown: all.pan, cooked: clamp(all.pan * 2 - 1, 0, 1), turn: now / 5000, eggs: [1, 1, 1].map((x, i) => clamp(all.pan * 4 - 2.6 - i * 0.4, 0, 1)), unit: u * 0.8 }, now);
       ctx.font = `400 ${14.5 * u}px "Frank Ruhl Libre", serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      [all.plane, all.cone, all.pan].forEach((shown, i) => {
+      [all.plane, all.tub, all.pan].forEach((shown, i) => {
         ctx.fillStyle = `rgba(${Mazal.ink.IVORY},${0.82 * all.alpha * clamp(shown * 2 - 1, 0, 1)})`;
         ctx.fillText(text.ours.names[i], places()[i].x, places()[i].y + (i === 1 ? 72 : 78) * u);
       });
     });
     scope.defer(remove);
     scope.to(all, { thread: 1 }, 2600, ease.inOut);
-    for (const [i, key] of ['plane', 'cone', 'pan'].entries()) {
+    for (const [i, key] of ['plane', 'tub', 'pan'].entries()) {
       sound.star(3 + i * 3);
       scope.to(all, { [key]: 1 }, 1500, ease.inOut);
       await scope.wait(620);

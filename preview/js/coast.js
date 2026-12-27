@@ -561,64 +561,92 @@
   };
 
   const wheel = (ctx, x, y, radius, turn) => {
-    ctx.fillStyle = '#20262f';
+    ctx.fillStyle = '#1b1f26';
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, 7);
     ctx.fill();
-    ctx.fillStyle = '#4a5360';
+    ctx.fillStyle = '#2e353e';
     ctx.beginPath();
-    ctx.arc(x, y, radius * 0.74, 0, 7);
+    ctx.arc(x, y, radius * 0.76, 0, 7);
     ctx.fill();
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(turn);
     ctx.scale(radius, radius);
-    for (let i = 0; i < 5; i++) {
-      ctx.rotate(TURN / 5);
-      shape(ctx, [[-0.05, -0.1], [-0.2, -0.7], [-0.05, -0.73], [0.02, -0.3], [0.13, -0.72], [0.26, -0.68], [0.1, -0.08]], i % 2 ? '#dfe6ec' : '#eef3f6');
+    for (let i = 0; i < 9; i++) {
+      ctx.rotate(TURN / 9);
+      shape(ctx, [[-0.07, -0.12], [0.06, -0.44], [0.12, -0.73], [0.3, -0.67], [0.2, -0.36], [0.07, -0.1]], '#d5dbe1');
+      shape(ctx, [[0.06, -0.44], [0.12, -0.73], [0.19, -0.71], [0.1, -0.4]], '#f7f9fb');
     }
     ctx.restore();
-    ctx.strokeStyle = '#e9eef2';
-    ctx.lineWidth = radius * 0.08;
+    ctx.strokeStyle = '#c9d0d8';
+    ctx.lineWidth = radius * 0.055;
     ctx.beginPath();
-    ctx.arc(x, y, radius * 0.74, 0, 7);
+    ctx.arc(x, y, radius * 0.76, 0, 7);
     ctx.stroke();
-    ctx.fillStyle = '#b9c4cd';
+    ctx.fillStyle = '#e6eaee';
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.17, 0, 7);
     ctx.fill();
+    ctx.strokeStyle = '#5b6672';
+    ctx.lineWidth = radius * 0.04;
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 0.12, radius * 0.08, 0, 0, 7);
+    ctx.moveTo(x - radius * 0.02, y - radius * 0.05);
+    ctx.lineTo(x - radius * 0.05, y + radius * 0.05);
+    ctx.moveTo(x + radius * 0.05, y - radius * 0.05);
+    ctx.lineTo(x + radius * 0.02, y + radius * 0.05);
+    ctx.stroke();
   };
 
-  const SEATS = { him: { x: -5, y: -22.5, size: 16.5 }, her: { x: 6, y: -46, size: 17.5 } };
-  const PAINT = ['#7fb1ee', '#3f7fd2', '#2559a8', '#173c78'];
+  const SEATS = { him: { x: -7.5, y: -21.4, size: 15.5 }, her: { x: 9, y: -45, size: 17.5 } };
+  const PAINT = ['#ffffff', '#ffffff', '#f3f6f9', '#d3dbe4'];
+  const AXLES = [-41, 37];
+  const TYRE = 10;
 
   const carBody = ctx => {
     ctx.beginPath();
-    ctx.moveTo(-57, 5);
-    ctx.quadraticCurveTo(-61.5, 3, -61.5, -3);
-    ctx.quadraticCurveTo(-61, -8.4, -55, -10.6);
-    ctx.quadraticCurveTo(-42, -16, -27, -17.8);
-    ctx.bezierCurveTo(-17, -26, -11, -36, 5, -37);
-    ctx.bezierCurveTo(21, -37.8, 33, -30, 46, -21);
-    ctx.quadraticCurveTo(53, -19.8, 60.5, -20.8);
-    ctx.quadraticCurveTo(62, -12, 60.8, -5);
-    ctx.quadraticCurveTo(60.4, 3, 55, 5);
+    ctx.moveTo(-58, 6.6);
+    ctx.quadraticCurveTo(-65.4, 6.2, -66.4, 2.6);
+    ctx.lineTo(-67.2, -4.4);
+    ctx.quadraticCurveTo(-67, -9.4, -62.6, -11.6);
+    ctx.bezierCurveTo(-53, -16.4, -40, -18.8, -27, -20.2);
+    ctx.bezierCurveTo(-19, -26, -12, -31.4, -5, -34);
+    ctx.bezierCurveTo(4, -36.9, 15, -36.7, 24, -33.4);
+    ctx.bezierCurveTo(33, -30, 40, -25.6, 47, -22.4);
+    ctx.quadraticCurveTo(54, -20.4, 60, -20.9);
+    ctx.lineTo(66.6, -21.9);
+    ctx.lineTo(65, -17.8);
+    ctx.quadraticCurveTo(66.4, -12, 67.8, -7);
+    ctx.lineTo(67.6, 1);
+    ctx.quadraticCurveTo(66.6, 5.8, 60, 6.6);
+    ctx.closePath();
+  };
+  const glasshouse = ctx => {
+    ctx.beginPath();
+    ctx.moveTo(-26.4, -16.8);
+    ctx.bezierCurveTo(-19, -23.4, -12, -29.4, -5, -32);
+    ctx.bezierCurveTo(4, -34.8, 14, -34.6, 22, -31.6);
+    ctx.bezierCurveTo(29, -28.8, 35, -25, 40.4, -20.6);
+    ctx.quadraticCurveTo(36, -18.6, 30, -18.4);
+    ctx.lineTo(0, -17.2);
     ctx.closePath();
   };
   const frontWindow = ctx => {
     ctx.beginPath();
-    ctx.moveTo(-20.5, -18.2);
-    ctx.bezierCurveTo(-14, -25, -8.6, -32.6, 3, -34);
-    ctx.lineTo(12, -34.3);
-    ctx.lineTo(13, -18);
+    ctx.moveTo(-22.6, -18);
+    ctx.bezierCurveTo(-16, -23.6, -11, -28.2, -4.6, -30.6);
+    ctx.quadraticCurveTo(-1.4, -31.6, 1.4, -31.9);
+    ctx.lineTo(-0.4, -18.4);
     ctx.closePath();
   };
   const rearWindow = ctx => {
     ctx.beginPath();
-    ctx.moveTo(16, -18);
-    ctx.lineTo(15.2, -34);
-    ctx.bezierCurveTo(24, -32.6, 32, -26.6, 39.5, -20.4);
-    ctx.lineTo(37, -18);
+    ctx.moveTo(3, -18.6);
+    ctx.lineTo(4.6, -32.1);
+    ctx.bezierCurveTo(10, -32.6, 16, -32.2, 20.6, -30.4);
+    ctx.quadraticCurveTo(24.4, -28.8, 25.6, -26.6);
+    ctx.lineTo(28.6, -19.6);
     ctx.closePath();
   };
 
@@ -629,7 +657,7 @@
     ctx.scale(unit, unit);
     ctx.fillStyle = 'rgba(70,48,52,.26)';
     ctx.beginPath();
-    ctx.ellipse(2, 1, 63, 5, 0, 0, 7);
+    ctx.ellipse(1, 1, 70, 5, 0, 0, 7);
     ctx.fill();
     ctx.rotate(pitch);
     ctx.translate(0, -11 - bounce);
@@ -646,36 +674,64 @@
       Mazal.ink.thread(ctx, flutter, { width: 2.6, alpha: Math.min(1, riders), glow: 0 });
     }
     Mazal.outlet.load(ctx, bags, tied);
+    shape(ctx, [[20, -34.4], [28.6, -36.8], [28, -31.6]], '#2a313b');
     carBody(ctx);
-    ctx.fillStyle = downward(ctx, -38, 6, PAINT);
+    ctx.fillStyle = downward(ctx, -36, 7, PAINT);
     ctx.fill();
     ctx.save();
     carBody(ctx);
     ctx.clip();
-    shape(ctx, [[-52, -9], [-18, -13], [15, -8.4], [-26, 2.6]], 'rgba(190,220,255,.3)');
-    shape(ctx, [[15, -8.4], [48, -15.6], [61, -14], [50, 1], [-26, 2.6]], 'rgba(9,26,66,.24)');
-    shape(ctx, [[15, -8.4], [48, -15.6], [30, -4.6]], 'rgba(190,220,255,.24)');
-    ctx.fillStyle = '#18202c';
-    ctx.fillRect(-26, 2.4, 54, 5);
-    shape(ctx, [[-62, -4.6], [-55.6, -5], [-53.4, 2.4], [-62, 3]], '#131c2c');
-    ctx.strokeStyle = 'rgba(226,240,255,.75)';
-    ctx.lineWidth = 0.9;
+    shape(ctx, [[-31, -14.6], [-0.4, -7], [31, -15.4], [46, -13.4], [24, -2.4], [0, 0.2], [-31, 3.6]], 'rgba(120,140,164,.18)');
+    shape(ctx, [[-31, -14.6], [-0.4, -7], [-31, -4.6]], 'rgba(255,255,255,.62)');
+    shape(ctx, [[-0.4, -7], [31, -15.4], [24, -2.4], [0, 0.2]], 'rgba(96,116,142,.13)');
+    shape(ctx, [[-31, 3.6], [0, 0.2], [24, -2.4], [24, 8], [-31, 8]], 'rgba(92,110,134,.27)');
+    shape(ctx, [[48, -9.4], [68, -13], [68, 7], [44, 7]], 'rgba(110,130,154,.2)');
+    shape(ctx, [[-68, -4], [-52, -6.6], [-52, 7], [-68, 7]], 'rgba(110,130,154,.16)');
+    shape(ctx, [[-29, 5.2], [25, 5.2], [25, 8], [-29, 8]], '#262d37');
+    shape(ctx, [[-68, -8.4], [-64.2, -8.2], [-65, -3.8], [-68, -3.6]], '#1a2028');
+    shape(ctx, [[-68, -1.6], [-62.4, -2.6], [-57.8, 4.4], [-60, 7], [-68, 7]], '#1a2028');
+    shape(ctx, [[-68, 3.4], [-63.4, 2.2], [-60.4, 5], [-61, 7], [-68, 7]], '#f3f6f9');
+    shape(ctx, [[46, 7], [51.4, 2.4], [60.6, -5.4], [68, -6.6], [68, 7]], '#2c343e');
+    shape(ctx, [[54.4, 1.8], [61.6, -3.8], [68, -4.6], [68, -3.2], [62.6, -2.6], [56.6, 2.4]], '#aeb8c3');
+    shape(ctx, [[62, -1.2], [68, -1.8], [68, 0.2], [61.4, 0.6]], '#c9243a');
+    ctx.strokeStyle = 'rgba(120,138,160,.55)';
+    ctx.lineWidth = 0.7;
     ctx.beginPath();
-    ctx.moveTo(-54, -10.4);
-    ctx.quadraticCurveTo(-20, -15.6, 58, -17);
+    ctx.moveTo(-31, -14.6);
+    ctx.lineTo(-0.4, -7);
+    ctx.lineTo(31, -15.4);
+    ctx.moveTo(-60, -10.8);
+    ctx.quadraticCurveTo(-46, -16.2, -28, -17.4);
     ctx.stroke();
     ctx.restore();
-    ctx.strokeStyle = 'rgba(214,234,255,.7)';
-    ctx.lineWidth = 1.1;
+
+    ctx.strokeStyle = 'rgba(92,108,130,.5)';
+    ctx.lineWidth = 0.55;
     ctx.beginPath();
-    ctx.moveTo(-14, -28.6);
-    ctx.bezierCurveTo(-8, -34, -2, -36, 5, -36.2);
-    ctx.bezierCurveTo(20, -37, 32, -29.6, 44, -21.4);
+    ctx.moveTo(-26.6, -16.6);
+    ctx.quadraticCurveTo(-30.6, -7, -28.4, 3.6);
+    ctx.lineTo(17, 3.8);
+    ctx.quadraticCurveTo(24.6, -1, 28, -9.6);
+    ctx.quadraticCurveTo(30.4, -14.6, 30, -18.2);
+    ctx.moveTo(1, -17);
+    ctx.quadraticCurveTo(-1.4, -7, 0.4, 3.8);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(92,108,130,.4)';
+    ctx.beginPath();
+    ctx.arc(38.6, -14.4, 2.7, 0, 7);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(88,104,126,.6)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    carBody(ctx);
     ctx.stroke();
 
+    glasshouse(ctx);
+    ctx.fillStyle = '#12171f';
+    ctx.fill();
     for (const pane of [frontWindow, rearWindow]) {
       pane(ctx);
-      ctx.fillStyle = downward(ctx, -35, -17, ['#3a4a63', '#7d93ab', '#b9c9d3']);
+      ctx.fillStyle = downward(ctx, -33, -17, ['#3b4a5e', '#6f8499', '#a9bac7']);
       ctx.fill();
     }
     if (riders > 0.01) {
@@ -690,65 +746,75 @@
       ctx.save();
       pane(ctx);
       ctx.clip();
-      shape(ctx, [[-16, -17], [-9, -17], [3, -36], [-4, -36]], 'rgba(255,255,255,.16)');
-      shape(ctx, [[20, -17], [28, -17], [34, -36], [26, -36]], 'rgba(255,255,255,.2)');
+      shape(ctx, [[-19, -16], [-13, -16], [0, -35], [-6, -35]], 'rgba(255,255,255,.14)');
+      shape(ctx, [[8, -16], [15, -16], [22, -35], [15, -35]], 'rgba(255,255,255,.2)');
       ctx.restore();
-      pane(ctx);
-      ctx.strokeStyle = '#141c29';
-      ctx.lineWidth = 1.7;
+    }
+
+    for (const [from, to, y] of [[-9, -3, -13], [19.6, 25.8, -15]]) {
+      ctx.strokeStyle = 'rgba(82,98,120,.55)';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(from, y + 0.7);
+      ctx.lineTo(to, y + 0.5);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(from, y);
+      ctx.lineTo(to, y - 0.2);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(10,26,62,.5)';
-    ctx.lineWidth = 0.8;
+    shape(ctx, [[-22.4, -16.6], [-17.6, -16.8], [-17, -18.6], [-21.6, -18.8]], '#1a2028');
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = 'rgba(82,98,120,.7)';
+    ctx.lineWidth = 0.6;
     ctx.beginPath();
-    ctx.moveTo(-20, -17.4);
-    ctx.quadraticCurveTo(-24, -8, -22, 2.4);
-    ctx.moveTo(14.4, -17.4);
-    ctx.lineTo(13.4, 2.4);
-    ctx.moveTo(38, -17.4);
-    ctx.quadraticCurveTo(33, -13, 27, -9);
-    ctx.stroke();
-    ctx.strokeStyle = '#dfeaf6';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(6, -13);
-    ctx.lineTo(11, -13.2);
-    ctx.moveTo(29, -14);
-    ctx.lineTo(34, -14.4);
-    ctx.stroke();
-    ctx.fillStyle = PAINT[2];
-    ctx.beginPath();
-    ctx.ellipse(-17.6, -18.6, 3.4, 2.3, -0.2, 0, 7);
+    ctx.ellipse(-20.4, -19.6, 4, 2.3, -0.12, 0, 7);
     ctx.fill();
-    shape(ctx, [[-60.6, -7.6], [-44, -12.4], [-47.6, -8.4], [-61, -5.4]], '#f6fbff');
+    ctx.stroke();
+
+    shape(ctx, [[-66.4, -8.8], [-61.4, -12], [-47.4, -15.8], [-51.4, -11.6], [-65.8, -6.8]], '#28303a');
+    shape(ctx, [[-60, -9.4], [-53, -11.6], [-54.4, -10.4], [-60.4, -8.2]], '#8f9cab');
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(-61.2, -4.8);
-    ctx.lineTo(-61, -8);
+    ctx.moveTo(-66.6, -9);
+    ctx.quadraticCurveTo(-62, -12, -48.2, -15.6);
     ctx.stroke();
-    shape(ctx, [[61.4, -17], [46, -16.4], [49.4, -13], [61.6, -12.2]], '#e2333c');
-    ctx.strokeStyle = 'rgba(255,190,180,.9)';
-    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = 'rgba(82,98,120,.45)';
+    ctx.lineWidth = 0.5;
     ctx.beginPath();
-    ctx.moveTo(48.4, -15);
-    ctx.lineTo(61, -14.6);
+    ctx.moveTo(-62.8, -12.6);
+    ctx.quadraticCurveTo(-56, -15.2, -47.6, -16.8);
     ctx.stroke();
-    ctx.font = '800 6px Roboto, Arial, sans-serif';
+
+    shape(ctx, [[43.6, -15.2], [65.2, -18.4], [65.8, -14.6], [57.6, -13.6], [53.2, -9]], '#c3142b');
+    shape(ctx, [[46.6, -14.9], [65.2, -17.6], [65.4, -16.2], [55, -14.8]], '#ff5a5f');
+    shape(ctx, [[57.8, -13.4], [65.9, -14.4], [66.4, -12.2], [55.8, -11.2]], '#f1f4f7');
+    ctx.strokeStyle = 'rgba(82,98,120,.6)';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(47, -22.2);
+    ctx.quadraticCurveTo(56, -19.2, 65.6, -19.8);
+    ctx.stroke();
+
+    ctx.font = '800 3.1px Roboto, Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.direction = 'ltr';
-    ctx.fillStyle = '#eaf2fb';
-    ctx.fillText('ELANTRA', -3, -1.6);
-    ctx.fillStyle = 'rgba(12,20,38,.75)';
-    for (const at of [-38, 38]) {
+    ctx.fillStyle = '#5d6c7e';
+    ctx.fillText('ELANTRA', 56.4, -7.4);
+    ctx.fillStyle = '#161b22';
+    for (const at of AXLES) {
       ctx.beginPath();
-      ctx.arc(at, 1.6, 12.6, Math.PI * 1.02, -Math.PI * 0.02);
+      ctx.moveTo(at - TYRE - 1.2, 6.8);
+      ctx.arc(at, 1, TYRE + 1.2, Math.PI, 0);
+      ctx.lineTo(at + TYRE + 1.2, 6.8);
       ctx.fill();
     }
     ctx.translate(0, bounce);
-    wheel(ctx, -38, 1, 10.8, roll);
-    wheel(ctx, 38, 1, 10.8, roll);
+    for (const at of AXLES) wheel(ctx, at, 1, TYRE, roll);
     ctx.restore();
   };
 

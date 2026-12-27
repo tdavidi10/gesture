@@ -5,7 +5,7 @@
   const SHARPEST = 2;
   const SOFTEST = 1.25;
   const SLOW_FRAME = 24;
-  const PACE = { title: 210, line: 130, hand: 95, soft: 45, vow: 80, murmur: 90, verse: 260, hint: 45, small: 60, place: 120, page: 85, blaze: 230, shout: 1 };
+  const PACE = { title: 210, line: 130, hand: 95, soft: 45, vow: 80, murmur: 90, verse: 260, hint: 45, small: 60, aside: 70, place: 120, page: 85, blaze: 230, shout: 1 };
   const CLOSE_ROLL = (155 * Math.PI) / 180;
   const LEAN = { 8: -0.1 };
   const PAUSE = 1200;

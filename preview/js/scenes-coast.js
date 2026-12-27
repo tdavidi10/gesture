@@ -12,6 +12,7 @@
   const OUTLET = 4;
   const DUSK = 0.905;
   const DIEGO = 5;
+  const ASIDE = 2200;
   const VEGAS = 6;
   const SUNSET = 0.735;
   const NIGHT = 0.3;
@@ -514,7 +515,7 @@
       paintLight(ctx, now);
       paintNear(ctx, now);
       paintNight(ctx, now);
-      Mazal.vegas.headlights(ctx, car().x - 58 * unit(), car().y - 17 * unit(), unit(), look.night);
+      Mazal.vegas.headlights(ctx, car().x - 64 * unit(), car().y - 21 * unit(), unit(), look.night);
       paintUs(ctx, now);
       paintStroll(ctx, now);
       if (look.warm > 0.01) {
@@ -651,9 +652,13 @@
     sound.bloom();
     sound.heartbeat(0.8);
     film.buzz([30, 270, 34]);
-    await scope.wait(3400);
+    await scope.wait(ASIDE);
+    const aside = film.say(scope, dream.aside, 'aside', { x: spot.high.x - (84 * size.unit) / size.width, y: spot.high.y + (50 * size.unit) / size.height });
+    sound.squeeze();
+    film.buzz(12);
+    await scope.wait(3600);
     await scope.to(look, { stroll: 0 }, 1500, ease.linear);
-    return [name, real];
+    return [name, real, aside];
   };
 
   scenes.coast = {

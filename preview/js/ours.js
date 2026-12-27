@@ -84,19 +84,120 @@
     return drawn;
   };
 
-  const CONE = 2.9;
-  const RIM = 0.94;
+  const TUB = 2.4;
+  const RIM = 1.14;
+  const FOOT = 0.9;
+  const LIP = 0.2;
   const STEP = 1.14;
+  const LOGO = '"Arial Black", Roboto, Heebo, Arial, sans-serif';
+
+  const lump = (ctx, x, y, size, paint) => {
+    ctx.fillStyle = paint;
+    ctx.beginPath();
+    ctx.ellipse(x, y, size, size * 0.82, x * 3, 0, 7);
+    ctx.fill();
+  };
+  const chunk = (ctx, x, y, size, turn, paint) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.fillStyle = paint;
+    fillShape(ctx, [[-size, -size * 0.5], [size * 0.3, -size * 0.8], [size, size * 0.1], [size * 0.2, size * 0.7], [-size * 0.8, size * 0.5]]);
+    ctx.restore();
+  };
+  const ribbon = (ctx, points, width, paint) => {
+    ctx.strokeStyle = paint;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(points[0], points[1]);
+    ctx.bezierCurveTo(...points.slice(2));
+    ctx.stroke();
+  };
+  const dough = (ctx, x, y, size) => {
+    lump(ctx, x, y, size, '#b9803f');
+    lump(ctx, x - size * 0.1, y - size * 0.12, size * 0.88, '#e0ae6c');
+    for (const [dx, dy] of [[-0.35, -0.2], [0.3, -0.3], [0.05, 0.3]]) lump(ctx, x + dx * size, y + dy * size, size * 0.17, '#4b2a1a');
+  };
+  const cherry = (ctx, x, y, size) => {
+    lump(ctx, x, y, size, '#7d0d24');
+    lump(ctx, x - size * 0.08, y - size * 0.1, size * 0.84, '#c21d3c');
+    lump(ctx, x - size * 0.32, y - size * 0.34, size * 0.2, 'rgba(255,255,255,.7)');
+  };
+  const fish = (ctx, x, y, size, turn) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.fillStyle = '#2c150e';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size, size * 0.52, 0, 0, 7);
+    ctx.fill();
+    fillShape(ctx, [[size * 0.75, 0], [size * 1.5, -size * 0.55], [size * 1.5, size * 0.55]]);
+    lump(ctx, -size * 0.5, -size * 0.12, size * 0.11, '#f3dcc0');
+    ctx.restore();
+  };
+
   const FLAVORS = [
-    ['#fffaf0', '#fbe6bf', '#d9b27c'],
-    ['#ffe3dc', '#ffaea2', '#cf6f6c'],
-    ['#f3f7dc', '#cfe0ae', '#8ea874'],
-    ['#fff0cf', '#f8c578', '#cf8a43'],
-    ['#dcb59a', '#96634a', '#5b3427'],
+    {
+      name: 'Cookie Dough', paint: ['#fffdf4', '#fbecc9', '#dcb888'],
+      bits: ctx => {
+        dough(ctx, -0.42, -0.12, 0.25);
+        dough(ctx, 0.36, 0.2, 0.22);
+        dough(ctx, 0.2, -0.58, 0.18);
+        [[-0.06, -0.3], [0.55, -0.28], [-0.62, 0.3], [-0.12, 0.34]].forEach(([x, y], i) => chunk(ctx, x, y, 0.09, i * 1.3, '#4b2a1a'));
+      },
+    },
+    {
+      name: 'Cherry Garcia', paint: ['#fff0f0', '#ffc4cb', '#d8808e'],
+      bits: ctx => {
+        cherry(ctx, -0.36, -0.3, 0.2);
+        cherry(ctx, 0.42, 0.02, 0.21);
+        cherry(ctx, -0.18, 0.34, 0.17);
+        [[0.12, -0.6], [0.02, -0.05], [-0.68, 0.12], [0.62, -0.4], [0.3, 0.42]].forEach(([x, y], i) => chunk(ctx, x, y, 0.11, i * 1.9, '#3d1f1a'));
+      },
+    },
+    {
+      name: 'Phish Food', paint: ['#a9775c', '#7a4a36', '#472519'],
+      bits: ctx => {
+        ribbon(ctx, [-0.9, 0.12, -0.4, -0.4, 0.1, 0.42, 0.9, -0.12], 0.17, '#fff3e2');
+        ribbon(ctx, [-0.6, -0.52, -0.2, -0.3, 0.2, -0.86, 0.66, -0.5], 0.1, '#e2a254');
+        fish(ctx, -0.34, -0.2, 0.2, -0.3);
+        fish(ctx, 0.34, 0.3, 0.19, 0.4);
+      },
+    },
+    {
+      name: 'Chunky Monkey', paint: ['#fffbe2', '#fbe9ae', '#d6b45f'],
+      bits: ctx => {
+        chunk(ctx, -0.4, -0.18, 0.22, 0.4, '#43241a');
+        chunk(ctx, 0.38, -0.36, 0.19, 1.6, '#43241a');
+        chunk(ctx, 0.18, 0.26, 0.2, 2.7, '#43241a');
+        [[-0.06, -0.62], [0.68, 0.06], [-0.58, 0.32], [-0.08, 0.06]].forEach(([x, y]) => {
+          lump(ctx, x, y, 0.12, '#96673a');
+          lump(ctx, x - 0.02, y - 0.03, 0.085, '#c9985e');
+        });
+      },
+    },
+    {
+      name: 'Half Baked', paint: ['#fffaf0', '#f8e4be', '#d0a676'],
+      bits: ctx => {
+        ctx.fillStyle = '#6d3f2c';
+        ctx.beginPath();
+        ctx.moveTo(0.1, -1.1);
+        ctx.bezierCurveTo(-0.4, -0.4, 0.5, 0, -0.1, 0.9);
+        ctx.lineTo(1.2, 0.9);
+        ctx.lineTo(1.2, -1.1);
+        ctx.fill();
+        dough(ctx, -0.42, -0.2, 0.22);
+        chunk(ctx, 0.46, -0.24, 0.2, 0.7, '#36190f');
+        chunk(ctx, 0.36, 0.26, 0.16, 2, '#36190f');
+        dough(ctx, -0.26, 0.32, 0.15);
+      },
+    },
   ];
 
   const scoop = (ctx, x, y, radius, flavor, alpha, squash) => {
-    const [light, body, shade] = FLAVORS[flavor % FLAVORS.length];
+    const kind = FLAVORS[flavor % FLAVORS.length];
+    const [light, body, shade] = kind.paint;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y + radius * 0.8);
@@ -120,6 +221,11 @@
     }
     ctx.closePath();
     ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.scale(radius, radius);
+    kind.bits(ctx);
+    ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,.34)';
     ctx.lineWidth = radius * 0.07;
     ctx.lineCap = 'round';
@@ -129,62 +235,224 @@
     ctx.restore();
   };
 
-  const cone = (ctx, look) => {
-    const { x, y, radius, alpha, shown, eaten, unit } = look;
-    if (alpha <= 0.003) return;
-    const top = y - CONE * radius * (1 - eaten);
-    const wide = RIM * radius * (1 - eaten);
-    const outline = [[x, y], [x - wide, top], [x + wide, top], [x, y]];
-    const baked = ease.soft(clamp(shown * 2 - 0.9, 0, 1));
-    if (baked > 0) {
-      ctx.save();
-      ctx.globalAlpha = alpha * baked;
-      const paint = ctx.createLinearGradient(x - wide, 0, x + wide, 0);
-      paint.addColorStop(0, '#f3c588');
-      paint.addColorStop(0.45, '#dd9a55');
-      paint.addColorStop(1, '#a4622f');
-      ctx.fillStyle = paint;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - wide, top);
-      const crumbs = eaten > 0.01 ? 0.12 * radius : 0;
-      for (let i = 1; i <= 5; i++) ctx.lineTo(mix(x - wide, x + wide, i / 5), top + (i % 2 ? crumbs : -crumbs * 0.4) * (i < 5 ? 1 : 0));
-      ctx.closePath();
-      ctx.fill();
-      ctx.clip();
-      ctx.strokeStyle = 'rgba(112,58,24,.42)';
-      ctx.lineWidth = radius * 0.055;
-      ctx.beginPath();
-      for (let i = -7; i <= 7; i++) {
-        const from = x + i * radius * 0.36;
-        ctx.moveTo(from - radius * 1.4, y - CONE * radius);
-        ctx.lineTo(from + radius * 1.4, y);
-        ctx.moveTo(from + radius * 1.4, y - CONE * radius);
-        ctx.lineTo(from - radius * 1.4, y);
+  const letters = (ctx, message, width, height) => {
+    ctx.save();
+    ctx.font = `900 ${height}px ${LOGO}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.direction = 'ltr';
+    ctx.lineJoin = 'round';
+    const sizes = [...message].map(letter => ctx.measureText(letter).width);
+    const whole = sizes.reduce((sum, size) => sum + size, 0);
+    const squeeze = width / whole;
+    let at = -width / 2;
+    const placed = [...message].map((letter, i) => {
+      const wide = sizes[i] * squeeze;
+      at += wide;
+      const x = at - wide / 2;
+      return { letter, x, y: (x / width) ** 2 * height * 0.9 + (i % 2 ? 0.05 : -0.05) * height, turn: (x / width) * 0.34 + (i % 2 ? 0.05 : -0.05) };
+    });
+    for (const inside of [false, true]) {
+      for (const { letter, x, y, turn } of placed) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(turn);
+        ctx.scale(squeeze, 1);
+        if (inside) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(letter, 0, 0);
+        } else {
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = height * 0.34;
+          ctx.strokeText(letter, 0, 0);
+        }
+        ctx.restore();
       }
+    }
+    ctx.restore();
+  };
+
+  const cloud = (ctx, x, y, size) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    for (const [dx, dy, far] of [[-0.9, 0.12, 0.42], [-0.3, -0.16, 0.6], [0.42, -0.04, 0.5], [0.95, 0.16, 0.34]]) {
+      ctx.moveTo(x + (dx + far) * size, y + dy * size);
+      ctx.arc(x + dx * size, y + dy * size, far * size, 0, 7);
+    }
+    ctx.fill();
+    ctx.fillRect(x - size * 1.1, y + size * 0.14, size * 2.2, size * 0.36);
+  };
+
+  const cow = (ctx, x, y, size) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#17191d';
+    ctx.lineWidth = 0.05;
+    ctx.beginPath();
+    ctx.roundRect(-0.62, -0.42, 1.12, 0.56, 0.2);
+    for (const leg of [-0.52, -0.28, 0.12, 0.34]) ctx.roundRect(leg, 0.02, 0.13, 0.42, 0.03);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(-0.74, -0.42, 0.2, 0.27, 0.2, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#17191d';
+    for (const [px, py, wide, tall] of [[-0.28, -0.3, 0.2, 0.14], [0.24, -0.16, 0.2, 0.2], [0.02, 0.06, 0.12, 0.08], [-0.84, -0.54, 0.09, 0.11], [-0.6, -0.66, 0.12, 0.05]]) {
+      ctx.beginPath();
+      ctx.ellipse(px, py, wide, tall, 0.4, 0, 7);
+      ctx.fill();
+    }
+    for (const leg of [-0.52, -0.28, 0.12, 0.34]) ctx.fillRect(leg, 0.36, 0.13, 0.09);
+    ctx.fillStyle = '#ffb3ad';
+    ctx.beginPath();
+    ctx.ellipse(-0.77, -0.25, 0.15, 0.1, 0.2, 0, 7);
+    ctx.fill();
+    ctx.lineWidth = 0.06;
+    ctx.beginPath();
+    ctx.moveTo(0.5, -0.32);
+    ctx.quadraticCurveTo(0.72, -0.24, 0.64, 0.1);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const tubShape = (ctx, r) => {
+    ctx.beginPath();
+    ctx.moveTo(-RIM * r, -TUB * r);
+    ctx.ellipse(0, -TUB * r, RIM * r, LIP * r, 0, Math.PI, 0, true);
+    ctx.lineTo(FOOT * r, -0.1 * r);
+    ctx.ellipse(0, -0.1 * r, FOOT * r, LIP * 0.8 * r, 0, 0, Math.PI);
+    ctx.closePath();
+  };
+  const baking = shown => ease.soft(clamp(shown * 2 - 0.9, 0, 1));
+
+  const tubInside = (ctx, look) => {
+    const { x, y, radius: r, alpha, shown, eaten } = look;
+    const real = baking(shown);
+    if (alpha * real <= 0.003) return;
+    ctx.save();
+    ctx.globalAlpha = alpha * real;
+    ctx.translate(x, y - TUB * r);
+    ctx.fillStyle = '#16181c';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, RIM * 1.05 * r, LIP * 1.2 * r, 0, 0, 7);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, RIM * 0.95 * r, LIP * 0.92 * r, 0, 0, 7);
+    ctx.fillStyle = '#e9dcc4';
+    ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(96,66,40,.34)';
+    ctx.beginPath();
+    ctx.ellipse(0, LIP * r * (0.5 + eaten), RIM * 0.92 * r, LIP * r, 0, 0, 7);
+    ctx.fill();
+    if (eaten < 0.98) {
+      ctx.fillStyle = '#fbecc9';
+      ctx.beginPath();
+      ctx.ellipse(0, LIP * r * (0.25 + eaten * 1.9), RIM * 0.9 * r, LIP * 0.86 * r, 0, 0, 7);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  const tub = (ctx, look) => {
+    const { x, y, radius: r, alpha, shown, unit, shake } = look;
+    if (alpha <= 0.003) return;
+    const real = baking(shown);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(shake);
+    if (real > 0) {
+      ctx.save();
+      ctx.globalAlpha = alpha * real;
+      tubShape(ctx, r);
+      ctx.clip();
+      const sky = ctx.createLinearGradient(0, -TUB * r, 0, 0);
+      [[0, '#1f86cf'], [0.45, '#4fb0e8'], [0.72, '#b4e2f8']].forEach(([at, color]) => sky.addColorStop(at, color));
+      ctx.fillStyle = sky;
+      ctx.fillRect(-RIM * r, -(TUB + 0.1) * r, RIM * 2 * r, (TUB + 0.4) * r);
+      cloud(ctx, -0.72 * r, -1.02 * r, 0.2 * r);
+      cloud(ctx, 0.62 * r, -1.12 * r, 0.24 * r);
+      cloud(ctx, 0.02 * r, -0.86 * r, 0.15 * r);
+      ctx.fillStyle = '#8ccb4a';
+      ctx.beginPath();
+      ctx.ellipse(0.62 * r, 0.12 * r, 1.05 * r, 0.76 * r, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#5fae3c';
+      ctx.beginPath();
+      ctx.ellipse(-0.6 * r, 0.24 * r, 1.12 * r, 0.76 * r, 0, 0, 7);
+      ctx.fill();
+      cow(ctx, 0.36 * r, -0.62 * r, 0.44 * r);
+      for (const [px, py] of [[-0.62, -0.26], [-0.34, -0.12], [-0.14, -0.3]]) {
+        ctx.fillStyle = '#fff6d2';
+        ctx.beginPath();
+        ctx.arc(px * r, py * r, 0.045 * r, 0, 7);
+        ctx.fill();
+      }
+      ctx.save();
+      ctx.translate(0, -1.68 * r);
+      letters(ctx, 'BEN&JERRY’S', 1.94 * r, 0.42 * r);
+      ctx.restore();
+      const round = ctx.createLinearGradient(-RIM * r, 0, RIM * r, 0);
+      [[0, 'rgba(8,24,52,.42)'], [0.18, 'rgba(255,255,255,.12)'], [0.36, 'rgba(255,255,255,.2)'], [0.62, 'rgba(8,24,52,0)'], [1, 'rgba(8,24,52,.5)']].forEach(([at, color]) => round.addColorStop(at, color));
+      ctx.fillStyle = round;
+      ctx.fillRect(-RIM * r, -(TUB + 0.1) * r, RIM * 2 * r, (TUB + 0.4) * r);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = alpha * real;
+      ctx.strokeStyle = '#16181c';
+      ctx.lineWidth = 0.17 * r;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.ellipse(0, -(TUB - 0.03) * r, RIM * 1.01 * r, LIP * 1.1 * r, 0, 0, Math.PI);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.3)';
+      ctx.lineWidth = 0.035 * r;
+      ctx.beginPath();
+      ctx.ellipse(0, -(TUB + 0.01) * r, RIM * 1.01 * r, LIP * 1.1 * r, 0, Math.PI * 0.55, Math.PI * 0.86);
       ctx.stroke();
       ctx.restore();
     }
-    line(ctx, unit, 0.72 * alpha * (1 - baked * 0.75));
+    const outline = [[-FOOT * r, 0], [-RIM * r, -TUB * r], [RIM * r, -TUB * r], [FOOT * r, 0], [-FOOT * r, 0]];
+    line(ctx, unit, 0.72 * alpha * (1 - real));
     strokePart(ctx, outline, shown);
-    if (eaten > 0.01) return;
-    for (const [px, py] of outline.slice(0, 3)) Mazal.ink.star(ctx, px, py, 1.9 * unit, alpha * clamp(shown * 2, 0, 1) * (1 - baked * 0.6), 'ivory');
+    for (const [px, py] of outline.slice(0, 4)) Mazal.ink.star(ctx, px, py, 1.9 * unit, alpha * clamp(shown * 2, 0, 1) * (1 - real * 0.75), 'ivory');
+    ctx.restore();
   };
 
   const scoopSpot = (look, i, lean) => ({
     x: look.x + lean * (i + 0.4) ** 1.7 * look.radius,
-    y: look.y - look.radius * (CONE + 0.32 + i * STEP),
+    y: look.y - look.radius * (TUB + 0.3 + i * STEP),
   });
 
   const wrap = (ctx, look, share) => {
-    const wide = RIM * look.radius * 1.06;
-    const top = look.y - CONE * look.radius;
-    const band = [0.24, 0.42].map(down => {
-      const half = wide * (1 - down / CONE);
-      const height = top + down * look.radius;
-      return Mazal.ink.sagging({ x: look.x - half, y: height }, { x: look.x + half, y: height }, look.radius * 0.1);
-    });
-    for (const points of band) Mazal.ink.thread(ctx, points.slice(0, Math.max(2, Math.ceil(points.length * share))), { width: 2.2 * look.unit, alpha: look.alpha * share, glow: 0.7 });
+    const r = look.radius;
+    for (const up of [0.2, 0.34]) {
+      const half = mix(FOOT, RIM, up / TUB) * r * 1.01;
+      const band = Mazal.ink.sagging({ x: look.x - half, y: look.y - up * r }, { x: look.x + half, y: look.y - up * r }, r * 0.17);
+      Mazal.ink.thread(ctx, band.slice(0, Math.max(2, Math.ceil(band.length * share))), { width: 2.2 * look.unit, alpha: look.alpha * share, glow: 0.7 });
+    }
+  };
+
+  const lastSpoon = (ctx, look) => {
+    const { x, y, foot, radius: r, alpha } = look;
+    if (alpha <= 0.003) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const steel = ctx.createLinearGradient(x - 0.16 * r, 0, x + 0.16 * r, 0);
+    [[0, '#8d9bab'], [0.4, '#ffffff'], [1, '#7c8a9a']].forEach(([at, color]) => steel.addColorStop(at, color));
+    ctx.fillStyle = steel;
+    fillShape(ctx, [[x - 0.09 * r, y + 0.7 * r], [x + 0.09 * r, y + 0.7 * r], [x + 0.13 * r, foot], [x - 0.13 * r, foot]]);
+    ctx.beginPath();
+    ctx.moveTo(x - 0.92 * r, y + 0.06 * r);
+    ctx.bezierCurveTo(x - 0.86 * r, y + 0.82 * r, x + 0.86 * r, y + 0.82 * r, x + 0.92 * r, y + 0.06 * r);
+    ctx.closePath();
+    const bowl = ctx.createLinearGradient(x - r, 0, x + r, 0);
+    [[0, '#7c8a9a'], [0.32, '#ffffff'], [0.7, '#b6c2cf'], [1, '#74828f']].forEach(([at, color]) => bowl.addColorStop(at, color));
+    ctx.fillStyle = bowl;
+    ctx.fill();
+    ctx.restore();
   };
 
   const IRON = ['#33485a', '#1a2a38', '#0d1822'];
@@ -347,5 +615,5 @@
     ctx.restore();
   };
 
-  Mazal.ours = { CONE, plane, heartTo, cone, scoop, scoopSpot, wrap, pan, spoon };
+  Mazal.ours = { TUB, FLAVORS, plane, heartTo, tubInside, tub, scoop, scoopSpot, wrap, lastSpoon, pan, spoon };
 })();
