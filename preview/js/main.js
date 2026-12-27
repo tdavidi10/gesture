@@ -1,7 +1,7 @@
 (() => {
   const Mazal = window.Mazal;
   const { STOPPED, text, scenes } = Mazal;
-  const ORDER = ['prologue', 'sky', 'wheel', 'thread', 'reveal', 'bed', 'ours', 'moon', 'kiss', 'smile', 'coast', 'end'];
+  const ORDER = ['prologue', 'sky', 'wheel', 'thread', 'reveal', 'bed', 'ours', 'nephew', 'coast', 'suns', 'end'];
   const FONT_PATIENCE = 2500;
   const BOOKMARK = 'gesture-reached';
 

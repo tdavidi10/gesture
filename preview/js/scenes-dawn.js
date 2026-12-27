@@ -3,160 +3,7 @@
   const { ease, mix, clamp } = Mazal;
   const scenes = (Mazal.scenes = Mazal.scenes || {});
   const HORIZON = 0.62;
-  const SWELL = 208.694;
-  const BEFORE_SUN = 0.42;
-  const ENOUGH = 0.55;
-  const ARC = (62 * Math.PI) / 180;
   const FIRST_OF_TAV = 6;
-
-  const createSmile = film => {
-    const { ink, size, stage } = film;
-    const smile = { drawn: 0, alpha: 1, pull: 0, x: 0.5, glow: 1, lift: 0 };
-    const broad = () => size.width * (size.wide ? 0.19 : 0.37);
-    const depth = () => broad() * 0.58;
-    const shape = () => {
-      const pull = smile.pull;
-      const bent = clamp(pull, 0, 1);
-      const half = mix(size.width * 0.56, broad(), ease.soft(bent));
-      const base = size.height * (HORIZON + smile.lift) - bent * 20 * size.unit;
-      const count = 46;
-      const last = Math.round(count * smile.drawn);
-      const hum = stage.calm ? 0 : Math.sin(stage.clock.now / 900) * 1.6;
-      return Array.from({ length: last + 1 }, (_, i) => {
-        const s = 1 - (2 * i) / count;
-        const belly = (Math.sqrt(1 - (s * Math.sin(ARC)) ** 2) - Math.cos(ARC)) / (1 - Math.cos(ARC));
-        const lean = (smile.x - 0.5) * size.width * belly * 0.5;
-        return { x: size.width / 2 + s * half + lean, y: base + belly * (pull * (depth() + 20 * size.unit) + hum) };
-      });
-    };
-    const lowest = () => ({ x: size.width * (0.5 + (smile.x - 0.5) * 0.5), y: size.height * HORIZON + smile.pull * depth() });
-    const remove = ink.add(25, ctx => {
-      if (smile.drawn <= 0.01 || smile.alpha <= 0.003) return;
-      const points = shape();
-      Mazal.ink.thread(ctx, points, { width: mix(2.8, 4.2, clamp(smile.pull, 0, 1)) * size.unit, alpha: smile.alpha, glow: smile.glow });
-      if (smile.pull < 0.02 && smile.drawn < 1) return;
-      const end = clamp(smile.pull * 2, 0, 1);
-      if (end <= 0.01) return;
-      for (const tip of [points[0], points[points.length - 1]]) Mazal.ink.knot(ctx, tip.x, tip.y, 5.6 * size.unit * end, smile.alpha * end);
-    });
-    return { smile, depth, lowest, remove };
-  };
-
-  const pullIntoSmile = (film, scope, mouth) => scope.task(finish => {
-    const { touch, size, sound, sky, text } = film;
-    const { smile } = mouth;
-    const inner = film.stage.openScope();
-    let held = false;
-    let from = { y: 0, pull: 0 };
-    let hum = null;
-    let notch = 0;
-    let goal = 0;
-
-    const done = () => {
-      if (hum) hum.release();
-      inner.close();
-      finish();
-    };
-    inner.each(dt => {
-      const keep = Math.exp(-dt / (held ? 45 : 150));
-      smile.pull = mix(goal, smile.pull, keep);
-      sky.dawn.t = mix(BEFORE_SUN, 0.6, clamp(smile.pull, 0, 1));
-    });
-    const grab = state => {
-      held = true;
-      from = { y: state.y, pull: smile.pull };
-      hum = sound.thread(0.2);
-      film.buzz(8);
-    };
-    if (touch.state.down) grab(touch.state);
-    inner.defer(touch.on('press', grab));
-    inner.defer(touch.on('move', state => {
-      if (!held) return;
-      const way = from.pull + (state.y - from.y) / mouth.depth();
-      goal = way < 0 ? way * 0.25 : way > 1 ? 1 + (1 - Math.exp(1 - way)) * 0.22 : way;
-      smile.x = clamp(state.x / size.width, 0.2, 0.8);
-      if (hum) hum.set(clamp(0.2 + goal * 0.8, 0, 1));
-      const step = Math.floor(goal * 8);
-      if (step !== notch) film.buzz(7);
-      notch = step;
-    }));
-    inner.defer(touch.on('lift', () => {
-      held = false;
-      if (hum) hum.release();
-      hum = null;
-      if (smile.pull > ENOUGH || goal > ENOUGH) {
-        done();
-        return;
-      }
-      goal = 0;
-      sound.pluck(0.35);
-    }));
-    const smileAlone = () => {
-      goal = 1;
-      inner.wait(700).then(done, () => {});
-    };
-    const place = film.handle(inner, text.pullSmile, smileAlone);
-    inner.each(() => place(mouth.lowest()));
-    film.guide(inner, 1500, x => ({ x: size.width / 2, y: size.height * HORIZON + x * mouth.depth() * 0.95 }));
-    film.offer(inner, 18000, smileAlone);
-    return inner.close;
-  });
-
-  scenes.smile = {
-    stand: film => {
-      film.settle(film.view.open(2.2, 46));
-    },
-    play: async (film, scope) => {
-      const { sky, spot, text, sound, song } = film;
-      if (!song.sounding() || song.time() < SWELL - 4 || song.time() > SWELL + 20) song.enter(SWELL, 1.2);
-      Object.assign(sky.dawn, { alpha: 0, t: 0.02, horizon: HORIZON, sunX: 0.5 });
-      sky.moon.alpha = 0;
-      scope.to(sky.dawn, { alpha: 1 }, 3200, ease.soft);
-      scope.to(sky.look, { stars: 0.3, milky: 0 }, 6500, ease.soft);
-      scope.to(sky.dawn, { t: BEFORE_SUN }, 7600, ease.soft);
-      const mouth = createSmile(film);
-      scope.defer(mouth.remove);
-      const { smile } = mouth;
-      await scope.wait(2200);
-      const melt = film.say(scope, text.whenYouSmile, 'line', spot.high);
-      await scope.to(smile, { drawn: 1 }, 2600, ease.inOut);
-      await scope.wait(1500);
-      let hint = film.say(scope, text.pullSmile, 'hint', spot.hint);
-      const plainer = film.branch(scope, async patient => {
-        await patient.wait(9000);
-        hint.leave();
-        hint = film.say(scope, text.pullDown, 'hint', spot.hint);
-      });
-      await pullIntoSmile(film, scope, mouth);
-      plainer.close();
-      hint.leave();
-      melt.leave();
-
-      film.buzz([20, 40, 20, 40, 60]);
-      sound.pluck(0.8);
-      sound.sunrise();
-      scope.to(smile, { x: 0.5 }, 700, ease.out);
-      scope.to(smile, { pull: 1 }, 900, ease.back);
-      scope.to(smile, { glow: 0.35 }, 5200, ease.soft);
-      scope.to(sky.look, { stars: 0 }, 3000, ease.soft);
-      film.branch(scope, async morning => {
-        await morning.to(sky.dawn, { t: 0.68 }, 1900, ease.linear);
-        await morning.to(sky.dawn, { t: 1 }, 8600, ease.out);
-      });
-      await scope.wait(3300);
-      film.setTone('morning');
-      const verse = film.say(scope, text.verse, 'verse', spot.high);
-      await scope.wait(1500);
-      const source = film.say(scope, text.verseSource, 'small', spot.under);
-      await scope.wait(4400);
-      verse.leave();
-      source.leave();
-      await scope.wait(700);
-      await film.read(scope, text.smileIsHome, 'line', spot.high, 1500);
-      await scope.wait(1400);
-      await scope.to(smile, { alpha: 0 }, 1200, ease.soft);
-    },
-  };
 
   const morningStand = film => {
     film.settle(film.view.word());
@@ -216,7 +63,7 @@
     const ring = { alpha: 0, turn: 0, bow: 0, beat: 0 };
     const COUNT = 144;
     const PIECES = 16;
-    const PROMISES = [-0.92, -0.56, 0.56, 0.92];
+    const KNOTS = [-0.92, -0.56, 0.56, 0.92];
     const LOOSE = 9;
     let word = null;
     let slack = null;
@@ -258,7 +105,7 @@
 
     const tied = ctx => {
       const shown = clamp(ring.turn * 4 - 3, 0, 1);
-      for (const away of PROMISES) {
+      for (const away of KNOTS) {
         const at = onRing(Math.PI / 2 + away);
         Mazal.ink.knot(ctx, at.x, at.y, 5 * size.unit * shown, ring.alpha * shown);
       }

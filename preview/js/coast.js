@@ -377,12 +377,28 @@
     surfFoot(ctx, 82, 330, 12);
   };
 
+  const valley = ctx => {
+    const back = crag([[-330, 0], [-262, -34], [-190, -70], [-110, -92], [-30, -84], [50, -116], [130, -98], [210, -64], [276, -28], [330, 0]], 0.16, 61, 4);
+    shape(ctx, [...back, [330, 2], [-330, 2]], downward(ctx, -118, 0, ['#b9a3ae', '#dcb8a6', '#f0d3ae']));
+    const front = crag([[-330, 0], [-240, -22], [-150, -44], [-60, -34], [40, -52], [140, -40], [240, -26], [330, 0]], 0.14, 19, 4);
+    shape(ctx, [...front, [330, 2], [-330, 2]], downward(ctx, -54, 0, ['#c9a877', '#e6c78e', '#f3dcab']));
+    const roll = dice(8);
+    ctx.fillStyle = 'rgba(122,128,78,.75)';
+    for (let i = 0; i < 46; i++) {
+      ctx.beginPath();
+      ctx.ellipse(-280 + roll() * 560, -4 - roll() * 20, 4 + roll() * 5, 2.6 + roll() * 2, 0, 0, 7);
+      ctx.fill();
+    }
+  };
+
   const PLACES = [
     { paint: losAngeles, mirror: 0.36 },
     { paint: malibu, mirror: 0.34 },
     { paint: elMatador, mirror: 0.2 },
     { paint: mugu, mirror: 0.42 },
+    { paint: valley, mirror: 0.3 },
     { paint: sanDiego, mirror: 0.42 },
+    { paint: ctx => Mazal.vegas.paintStrip(ctx), mirror: 0.5 },
   ];
 
   const develop = (place, unit, ratio) => {
@@ -532,149 +548,207 @@
       else ctx.stroke();
     }
     ctx.beginPath();
-    ctx.arc(0, 0.09, 0.1, Math.PI * 0.15, Math.PI * 0.85);
+    if (look.sad > 0.02) {
+      ctx.moveTo(-0.11, 0.2);
+      ctx.quadraticCurveTo(0, 0.2 + mix(0.12, -0.14, look.sad), 0.11, 0.2);
+      for (const side of [-1, 1]) {
+        ctx.moveTo(side * 0.31, -0.13);
+        ctx.lineTo(side * 0.11, -0.13 - 0.1 * look.sad);
+      }
+    } else ctx.arc(0, 0.09, 0.1, Math.PI * 0.15, Math.PI * 0.85);
     ctx.stroke();
     ctx.restore();
   };
 
   const wheel = (ctx, x, y, radius, turn) => {
-    ctx.fillStyle = '#2c3440';
+    ctx.fillStyle = '#20262f';
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, 7);
     ctx.fill();
-    ctx.fillStyle = '#fbf4e4';
+    ctx.fillStyle = '#4a5360';
     ctx.beginPath();
-    ctx.arc(x, y, radius * 0.7, 0, 7);
+    ctx.arc(x, y, radius * 0.74, 0, 7);
     ctx.fill();
-    ctx.fillStyle = '#c3ccd0';
-    ctx.beginPath();
-    ctx.arc(x, y, radius * 0.46, 0, 7);
-    ctx.fill();
-    ctx.strokeStyle = '#7e8b93';
-    ctx.lineWidth = radius * 0.1;
-    for (let i = 0; i < 4; i++) {
-      const way = turn + (i * TURN) / 4;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + Math.cos(way) * radius * 0.42, y + Math.sin(way) * radius * 0.42);
-      ctx.stroke();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.scale(radius, radius);
+    for (let i = 0; i < 5; i++) {
+      ctx.rotate(TURN / 5);
+      shape(ctx, [[-0.05, -0.1], [-0.2, -0.7], [-0.05, -0.73], [0.02, -0.3], [0.13, -0.72], [0.26, -0.68], [0.1, -0.08]], i % 2 ? '#dfe6ec' : '#eef3f6');
     }
+    ctx.restore();
+    ctx.strokeStyle = '#e9eef2';
+    ctx.lineWidth = radius * 0.08;
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.74, 0, 7);
+    ctx.stroke();
+    ctx.fillStyle = '#b9c4cd';
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.17, 0, 7);
+    ctx.fill();
+  };
+
+  const SEATS = { him: { x: -5, y: -22.5, size: 16.5 }, her: { x: 6, y: -46, size: 17.5 } };
+  const PAINT = ['#7fb1ee', '#3f7fd2', '#2559a8', '#173c78'];
+
+  const carBody = ctx => {
+    ctx.beginPath();
+    ctx.moveTo(-57, 5);
+    ctx.quadraticCurveTo(-61.5, 3, -61.5, -3);
+    ctx.quadraticCurveTo(-61, -8.4, -55, -10.6);
+    ctx.quadraticCurveTo(-42, -16, -27, -17.8);
+    ctx.bezierCurveTo(-17, -26, -11, -36, 5, -37);
+    ctx.bezierCurveTo(21, -37.8, 33, -30, 46, -21);
+    ctx.quadraticCurveTo(53, -19.8, 60.5, -20.8);
+    ctx.quadraticCurveTo(62, -12, 60.8, -5);
+    ctx.quadraticCurveTo(60.4, 3, 55, 5);
+    ctx.closePath();
+  };
+  const frontWindow = ctx => {
+    ctx.beginPath();
+    ctx.moveTo(-20.5, -18.2);
+    ctx.bezierCurveTo(-14, -25, -8.6, -32.6, 3, -34);
+    ctx.lineTo(12, -34.3);
+    ctx.lineTo(13, -18);
+    ctx.closePath();
+  };
+  const rearWindow = ctx => {
+    ctx.beginPath();
+    ctx.moveTo(16, -18);
+    ctx.lineTo(15.2, -34);
+    ctx.bezierCurveTo(24, -32.6, 32, -26.6, 39.5, -20.4);
+    ctx.lineTo(37, -18);
+    ctx.closePath();
   };
 
   const car = (ctx, look) => {
-    const { x, y, unit, pitch, roll, wind, riders, now, bounce } = look;
+    const { x, y, unit, pitch, roll, wind, riders, now, bounce, bags, tied } = look;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(unit, unit);
-    ctx.fillStyle = 'rgba(70,48,52,.24)';
+    ctx.fillStyle = 'rgba(70,48,52,.26)';
     ctx.beginPath();
-    ctx.ellipse(2, 1, 60, 5, 0, 0, 7);
+    ctx.ellipse(2, 1, 63, 5, 0, 0, 7);
     ctx.fill();
     ctx.rotate(pitch);
     ctx.translate(0, -11 - bounce);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.save();
-    ctx.translate(41, -14);
-    ctx.rotate(0.5);
-    const board = ctx.createLinearGradient(-5, 0, 5, 0);
-    board.addColorStop(0, '#fff7e6');
-    board.addColorStop(1, '#f0c9a0');
-    ctx.fillStyle = board;
-    ctx.beginPath();
-    ctx.ellipse(0, -16, 6.4, 34, 0, 0, 7);
-    ctx.fill();
-    ctx.strokeStyle = '#e8604f';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(0, -49);
-    ctx.lineTo(0, 16);
-    ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle = '#e6d3b8';
-    ctx.beginPath();
-    ctx.roundRect(10, -27, 9, 16, 4);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.roundRect(30, -27, 8, 16, 4);
-    ctx.fill();
+    const nod = Math.sin(now / 260) * 0.05;
     if (riders > 0.01) {
-      const nod = Math.sin(now / 260) * 0.05;
-      starling(ctx, { x: 21, y: -25, size: 17 * riders, who: 'her', turn: 0.1 + nod, open: false, wave: 0.35 + wind * 0.35 });
+      const { her } = SEATS;
       const flutter = Array.from({ length: 14 }, (_, i) => {
         const way = i / 13;
-        return { x: 27 + way * mix(16, 46, wind), y: -14 + way * mix(17, -2, wind) + Math.sin(now / 95 - way * 7) * 5 * way * (0.25 + wind) };
+        return { x: her.x + 5 + way * mix(16, 48, wind), y: her.y + 10 + way * mix(15, -6, wind) + Math.sin(now / 95 - way * 7) * 5 * way * (0.25 + wind) };
       });
+      starling(ctx, { x: her.x, y: her.y, size: her.size * riders, who: 'her', turn: 0.06 + nod, open: false, wave: -0.1 - wind * 0.32 });
       Mazal.ink.thread(ctx, flutter, { width: 2.6, alpha: Math.min(1, riders), glow: 0 });
-      starling(ctx, { x: -6, y: -25, size: 16 * riders, who: 'him', turn: -0.06 - nod, open: true, wave: 0.1 });
     }
-    ctx.strokeStyle = '#c9d6d8';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-20, -15);
-    ctx.lineTo(-11.5, -35);
-    ctx.stroke();
-    shape(ctx, [[-19, -15], [-11.4, -34], [-9.4, -33], [-14, -15]], 'rgba(214,238,242,.62)');
-    const paint = ctx.createLinearGradient(0, -18, 0, 9);
-    paint.addColorStop(0, '#8fd3cf');
-    paint.addColorStop(0.5, '#5fb3b3');
-    paint.addColorStop(1, '#3f8a90');
-    ctx.fillStyle = paint;
-    ctx.beginPath();
-    ctx.moveTo(-58, 4);
-    ctx.quadraticCurveTo(-61, -9, -50, -12);
-    ctx.quadraticCurveTo(-34, -16.5, -20, -16);
-    ctx.lineTo(39, -16);
-    ctx.quadraticCurveTo(50, -17.5, 60, -14);
-    ctx.quadraticCurveTo(62, -4, 58, 4);
-    ctx.quadraticCurveTo(57, 8, 50, 8);
-    ctx.lineTo(-51, 8);
-    ctx.quadraticCurveTo(-57, 8, -58, 4);
+    Mazal.outlet.load(ctx, bags, tied);
+    carBody(ctx);
+    ctx.fillStyle = downward(ctx, -38, 6, PAINT);
     ctx.fill();
-    shape(ctx, [[-54, -3.4], [-20, -5.4], [58, -5.4], [58, -1.4], [-20, -1.4], [-56, 0.4]], '#fdf5e4');
-    ctx.strokeStyle = 'rgba(38,86,92,.5)';
+    ctx.save();
+    carBody(ctx);
+    ctx.clip();
+    shape(ctx, [[-52, -9], [-18, -13], [15, -8.4], [-26, 2.6]], 'rgba(190,220,255,.3)');
+    shape(ctx, [[15, -8.4], [48, -15.6], [61, -14], [50, 1], [-26, 2.6]], 'rgba(9,26,66,.24)');
+    shape(ctx, [[15, -8.4], [48, -15.6], [30, -4.6]], 'rgba(190,220,255,.24)');
+    ctx.fillStyle = '#18202c';
+    ctx.fillRect(-26, 2.4, 54, 5);
+    shape(ctx, [[-62, -4.6], [-55.6, -5], [-53.4, 2.4], [-62, 3]], '#131c2c');
+    ctx.strokeStyle = 'rgba(226,240,255,.75)';
     ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(-9, -15.6);
-    ctx.lineTo(-10, 6.4);
-    ctx.moveTo(25, -15.6);
-    ctx.lineTo(24, 6.4);
+    ctx.moveTo(-54, -10.4);
+    ctx.quadraticCurveTo(-20, -15.6, 58, -17);
     ctx.stroke();
-    ctx.strokeStyle = '#eef4f2';
-    ctx.lineWidth = 1.5;
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(214,234,255,.7)';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.moveTo(17, -9.6);
-    ctx.lineTo(22, -9.6);
+    ctx.moveTo(-14, -28.6);
+    ctx.bezierCurveTo(-8, -34, -2, -36, 5, -36.2);
+    ctx.bezierCurveTo(20, -37, 32, -29.6, 44, -21.4);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.6)';
+
+    for (const pane of [frontWindow, rearWindow]) {
+      pane(ctx);
+      ctx.fillStyle = downward(ctx, -35, -17, ['#3a4a63', '#7d93ab', '#b9c9d3']);
+      ctx.fill();
+    }
+    if (riders > 0.01) {
+      const { him } = SEATS;
+      ctx.save();
+      frontWindow(ctx);
+      ctx.clip();
+      starling(ctx, { x: him.x, y: him.y, size: him.size * riders, who: 'him', turn: -0.05 - nod, open: true, wave: 0.1 });
+      ctx.restore();
+    }
+    for (const pane of [frontWindow, rearWindow]) {
+      ctx.save();
+      pane(ctx);
+      ctx.clip();
+      shape(ctx, [[-16, -17], [-9, -17], [3, -36], [-4, -36]], 'rgba(255,255,255,.16)');
+      shape(ctx, [[20, -17], [28, -17], [34, -36], [26, -36]], 'rgba(255,255,255,.2)');
+      ctx.restore();
+      pane(ctx);
+      ctx.strokeStyle = '#141c29';
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(10,26,62,.5)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-20, -17.4);
+    ctx.quadraticCurveTo(-24, -8, -22, 2.4);
+    ctx.moveTo(14.4, -17.4);
+    ctx.lineTo(13.4, 2.4);
+    ctx.moveTo(38, -17.4);
+    ctx.quadraticCurveTo(33, -13, 27, -9);
+    ctx.stroke();
+    ctx.strokeStyle = '#dfeaf6';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(6, -13);
+    ctx.lineTo(11, -13.2);
+    ctx.moveTo(29, -14);
+    ctx.lineTo(34, -14.4);
+    ctx.stroke();
+    ctx.fillStyle = PAINT[2];
+    ctx.beginPath();
+    ctx.ellipse(-17.6, -18.6, 3.4, 2.3, -0.2, 0, 7);
+    ctx.fill();
+    shape(ctx, [[-60.6, -7.6], [-44, -12.4], [-47.6, -8.4], [-61, -5.4]], '#f6fbff');
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(-50, -10.8);
-    ctx.quadraticCurveTo(-34, -15, -20, -14.6);
+    ctx.moveTo(-61.2, -4.8);
+    ctx.lineTo(-61, -8);
     ctx.stroke();
-    ctx.fillStyle = '#fff4c9';
+    shape(ctx, [[61.4, -17], [46, -16.4], [49.4, -13], [61.6, -12.2]], '#e2333c');
+    ctx.strokeStyle = 'rgba(255,190,180,.9)';
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
-    ctx.arc(-54.5, -6, 3.5, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = '#e8604f';
-    ctx.fillRect(57.4, -9, 3, 5.4);
-    ctx.strokeStyle = '#d8e0e0';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-60, 5.4);
-    ctx.lineTo(-52, 6.4);
-    ctx.moveTo(53, 6.4);
-    ctx.lineTo(61, 5.4);
+    ctx.moveTo(48.4, -15);
+    ctx.lineTo(61, -14.6);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(28,58,66,.55)';
-    for (const at of [-36, 38]) {
+    ctx.font = '800 6px Roboto, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.direction = 'ltr';
+    ctx.fillStyle = '#eaf2fb';
+    ctx.fillText('ELANTRA', -3, -1.6);
+    ctx.fillStyle = 'rgba(12,20,38,.75)';
+    for (const at of [-38, 38]) {
       ctx.beginPath();
-      ctx.arc(at, 3, 13.4, Math.PI, 0);
+      ctx.arc(at, 1.6, 12.6, Math.PI * 1.02, -Math.PI * 0.02);
       ctx.fill();
     }
     ctx.translate(0, bounce);
-    wheel(ctx, -36, 1, 11, roll);
-    wheel(ctx, 38, 1, 11, roll);
+    wheel(ctx, -38, 1, 10.8, roll);
+    wheel(ctx, 38, 1, 10.8, roll);
     ctx.restore();
   };
 
@@ -1018,6 +1092,6 @@
   };
 
   Mazal.coast = {
-    BOX, PLACES, DREAM: [NEEDLE, ARCH, HOLE, STUMP, BLUFF], dice, develop, longPier, growPalm, starling, car, pier, lifeguard, boards, agave, umbrella, gull, surfer, seaLions, sail,
+    BOX, PLACES, DREAM: [NEEDLE, ARCH, HOLE, STUMP, BLUFF], dice, develop, longPier, growPalm, starling, SEATS, car, pier, lifeguard, boards, agave, umbrella, gull, surfer, seaLions, sail,
   };
 })();
