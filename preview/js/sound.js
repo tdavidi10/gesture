@@ -1320,6 +1320,28 @@
     });
   };
 
+  const beginSea = (studio, nearness) => {
+    const { context } = studio;
+    const voice = createVoice(studio, { level: 0, pan: 0, hall: 0.15, bus: studio.effects });
+    const deep = addSinging(voice, { pitch: 340, q: 0.5, level: 0.8 });
+    const foam = addSinging(voice, { pitch: 2300, q: 0.4, level: 0.3 });
+    const sways = [
+      addSway(voice, { rate: 0.13, depth: 0.45, targets: [deep.level] }),
+      addSway(voice, { rate: 0.117, depth: 0.24, targets: [foam.level] }),
+      addSway(voice, { rate: 0.13, depth: 700, targets: [foam.filter.frequency] }),
+    ];
+    const loud = voice.input.gain;
+    const follow = (value, now) => loud.setTargetAtTime(0.038 * value, now, 1.1);
+    follow(nearness, context.currentTime);
+    return createHandle({
+      context,
+      loud,
+      sources: [deep, foam, ...sways].map(part => part.source),
+      follow,
+      farewell: 1.6,
+    });
+  };
+
   const GATHER_NOTES = [0, 12, 19, 24, 31, 36];
 
   const beginGather = (studio, progress) => {
@@ -1771,6 +1793,7 @@
       shooting: once(playShooting),
       land: once(playLand),
       gather: held('gather', beginGather),
+      sea: held('sea', beginSea),
       wish: once(playWish),
       knot: indexed(playKnot, KNOT_CHORD.length - 1),
       heartbeat: measured(playHeartbeat),

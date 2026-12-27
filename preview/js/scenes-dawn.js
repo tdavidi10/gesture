@@ -165,68 +165,7 @@
     film.setTone('morning');
   };
 
-  scenes.letter = {
-    score: 0,
-    stand: morningStand,
-    play: async (film, scope) => {
-      const { sky, text, sound, spot, part, size } = film;
-      scope.to(sky.dawn, { horizon: 1.3 }, 5200, ease.inOut);
-      await scope.wait(1700);
-      const box = document.createElement('div');
-      box.className = 'letter-box';
-      box.style.setProperty('--letter-foot', `${62 * size.unit}px`);
-      box.dataset.ownTouch = '';
-      part('stage').append(box);
-      let hum = null;
-      const letter = Mazal.letter.create(box, {
-        ...text.letter,
-        signature: Mazal.personal.signature || text.letter.signature,
-        pullLabel: text.pullThread,
-        onPull: progress => {
-          if (!hum) {
-            hum = sound.thread(0.2);
-            film.buzz(8);
-          }
-          hum.set(clamp(progress, 0, 1));
-        },
-        onRelease: () => {
-          if (hum) hum.release();
-          hum = null;
-          sound.paper();
-          film.buzz([18, 40, 12]);
-        },
-      });
-      scope.defer(() => {
-        letter.destroy();
-        box.remove();
-      });
-      await scope.until(letter.appear());
-      const hint = film.say(scope, text.pullThread, 'hint', spot.hint);
-      const swinging = film.branch(scope, async patient => {
-        for (;;) {
-          await patient.wait(4200);
-          letter.nudge();
-        }
-      });
-      const closeOffer = film.offer(scope, 20000, () => letter.untie());
-      await scope.until(letter.opened);
-      closeOffer();
-      swinging.close();
-      hint.leave();
-      const pen = sound.pen(24);
-      await scope.until(letter.written);
-      pen.release();
-      await scope.wait(5200);
-      const paper = letter.el.querySelector('.mzl-scroll');
-      let patience = 24000;
-      while (paper.scrollHeight - paper.clientHeight - paper.scrollTop > 24 && patience > 0) {
-        await scope.wait(120);
-        patience -= 120;
-      }
-      await film.choose(scope, text.onward);
-      await scope.until(letter.dismiss());
-    },
-  };
+  Mazal.morningStand = morningStand;
 
   const wordPath = (film, count) => {
     const { chart, sky } = film;

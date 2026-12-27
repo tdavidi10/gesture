@@ -50,6 +50,18 @@
       shade: '#e0c4c9', lit: '#fff5ec', deep: '#7c98bf', glow: '#ffd9a0',
       glowPower: 0.45, cloud: 0.8, sunHeight: 0.115, haze: 0.7, rough: 0.95, reach: 0,
     },
+    {
+      t: 1.25,
+      sky: ['#fae7c4', '#f0e2cd', '#d6dfe2', '#b2d0e3', '#90bfdf', '#7bb1d9'],
+      shade: '#d8cfd4', lit: '#fffaf0', deep: '#4b86ae', glow: '#ffe4b4',
+      glowPower: 0.32, cloud: 0.6, sunHeight: 0.2, haze: 0.6, rough: 0.92, reach: 0,
+    },
+    {
+      t: 1.5,
+      sky: ['#e8f1ee', '#d2e8f0', '#b0d8ec', '#8cc7e8', '#6eb6e1', '#5ba8d9'],
+      shade: '#c5d8e4', lit: '#ffffff', deep: '#2b80a6', glow: '#fff3d8',
+      glowPower: 0.2, cloud: 0.5, sunHeight: 0.62, haze: 0.5, rough: 0.88, reach: 0,
+    },
   ];
 
   const TINTS = ['shade', 'lit', 'deep', 'glow'];

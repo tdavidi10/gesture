@@ -132,6 +132,12 @@ body {
   line-height: 1.52;
 }
 
+.line--page {
+  font-family: var(--hand);
+  font-size: calc(var(--u) * 22.5);
+  line-height: 1.5;
+}
+
 .line--soft {
   font-family: var(--hand);
   font-size: calc(var(--u) * 20);
@@ -141,6 +147,7 @@ body {
 .line--hand,
 .line--murmur,
 .line--vow,
+.line--page,
 .line--soft {
   letter-spacing: 0.022em;
   word-spacing: 0.17em;
@@ -148,6 +155,7 @@ body {
 
 .line--hand .reach,
 .line--vow .reach,
+.line--page .reach,
 .line--soft .reach {
   margin-left: 0.13em;
 }
@@ -156,6 +164,12 @@ body {
   font-size: calc(var(--u) * 35);
   font-weight: 400;
   line-height: 1.4;
+}
+
+.line--place {
+  font-size: calc(var(--u) * 22);
+  font-weight: 500;
+  letter-spacing: 0.06em;
 }
 
 .line--hint,
@@ -212,18 +226,6 @@ body {
   aspect-ratio: 5 / 4;
   transform: translate(-50%, -50%);
   pointer-events: auto;
-}
-
-.letter-box {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-  touch-action: pan-y;
-}
-
-.letter-box .mzl-closing,
-.letter-box .mzl-signature {
-  margin-right: 20%;
 }
 
 .finale {
@@ -394,10 +396,6 @@ body {
   opacity: 0;
   visibility: hidden;
   transition: opacity 1.2s, visibility 0s 1.2s;
-}
-
-.film[data-scene="letter"] .onward {
-  bottom: calc(env(safe-area-inset-bottom) + var(--u) * 2);
 }
 
 .onward.shown {
