@@ -209,31 +209,82 @@
     const small = crag([[-218, 25], [-210, 2], [-200, -14], [-188, -24], [-178, -8], [-168, 10], [-162, 25]], 0.24, 3, 3);
     rock(ctx, small, [-218, -26, -162, 26], 8, { ...tones, count: 50 });
     surfFoot(ctx, -218, -162, 25);
-    const thin = crag([[18, 33], [23, 2], [21, -26], [30, -50], [39, -60], [51, -48], [58, -18], [63, 10], [70, 33]], 0.2, 18, 3);
-    rock(ctx, thin, [18, -62, 70, 34], 14, { ...tones, count: 80 });
-    surfFoot(ctx, 16, 72, 33);
-    const arch = crag([[-150, 31], [-146, -10], [-139, -44], [-122, -72], [-100, -88], [-76, -92], [-54, -76], [-40, -50], [-32, -12], [-24, 31]], 0.16, 52, 4);
-    const hole = crag([[-108, 33], [-107, 6], [-100, -14], [-88, -24], [-76, -16], [-69, 4], [-66, 33]], 0.12, 4, 3);
+  };
+
+  const NEEDLE = crag([[-206, 62], [-203, 20], [-197, -30], [-186, -76], [-172, -106], [-160, -92], [-150, -50], [-142, -2], [-134, 34], [-128, 62]], 0.2, 8, 4);
+  const ARCH = crag([[-112, 48], [-109, 4], [-104, -52], [-92, -108], [-74, -154], [-48, -184], [-20, -196], [10, -186], [38, -160], [60, -118], [74, -66], [82, -10], [92, 48]], 0.15, 52, 4);
+  const HOLE = crag([[-56, 50], [-56, 6], [-52, -40], [-38, -78], [-12, -96], [16, -86], [34, -52], [40, -6], [44, 50]], 0.12, 4, 4);
+  const STUMP = crag([[104, 40], [108, 8], [114, -26], [124, -44], [134, -30], [142, 2], [148, 40]], 0.22, 15, 3);
+  const BLUFF = crag([[150, 84], [158, 30], [164, -36], [172, -96], [186, -146], [210, -176], [240, -166], [272, -112], [300, -46], [318, 20], [328, 84]], 0.13, 90, 4);
+  const STAIRS = [[196, -158], [176, -120], [194, -90], [174, -56], [192, -26], [168, 6], [186, 36], [162, 70]];
+
+  const elMatador = ctx => {
+    const veil = crag([[-330, 0], [-280, -16], [-236, -38], [-206, -30], [-168, -12], [-140, 0]], 0.16, 27, 3);
+    shape(ctx, [...veil, [-140, 2], [-330, 2]], downward(ctx, -38, 0, ['rgba(196,142,150,.8)', 'rgba(236,184,166,.6)']));
+    const tones = { body: ['#5b3b47', '#8c5550', '#c98662'], light: '255,204,146', dark: '62,34,48', count: 240, long: 34, wide: 11 };
+
+    rock(ctx, STUMP, [104, -46, 148, 41], 33, { ...tones, body: ['#c07c5e', '#8a5450', '#5f3d49'], count: 70, long: 18 });
+    surfFoot(ctx, 102, 150, 40);
+
+    const bluff = [...BLUFF];
+    shape(ctx, bluff, sideways(ctx, 150, 328, ['#e0a271', '#b67659', '#7d5054', '#5f3f4d']));
+    chisel(ctx, bluff, [150, -176, 328, 80], { seed: 71, count: 330, long: 40, wide: 12, lean: -0.3, light: '255,214,154', dark: '74,42,54', balance: 0.44, strength: 0.23 });
+    ctx.fillStyle = '#8b8a58';
+    BLUFF.forEach(([x, y], i) => {
+      if (i % 2 || y > -152) return;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 6.8, 2.8, 0, 0, 7);
+      ctx.fill();
+    });
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const [away, color, width] of [[1.6, 'rgba(66,38,46,.6)', 6], [0, '#e9c79c', 4.4], [0, '#8d5f4d', 1.1]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      trace(ctx, STAIRS.map(([x, y]) => [x + away, y + away]));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#6d4742';
+    ctx.lineWidth = 0.9;
+    STAIRS.slice(1).forEach(([x, y], i) => {
+      const [fromX, fromY] = STAIRS[i];
+      for (let k = 0; k <= 9; k++) {
+        const at = [mix(fromX, x, k / 9), mix(fromY, y, k / 9)];
+        ctx.beginPath();
+        ctx.moveTo(at[0] - 2.4, at[1]);
+        ctx.lineTo(at[0] + 2.4, at[1]);
+        ctx.stroke();
+      }
+    });
+    surfFoot(ctx, 148, 330, 84);
+
     ctx.save();
     ctx.beginPath();
     ctx.rect(-330, -250, 660, 350);
-    hole.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    HOLE.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
     ctx.clip('evenodd');
-    rock(ctx, arch, [-150, -94, -24, 32], 28, tones);
+    rock(ctx, ARCH, [-112, -198, 92, 50], 28, { ...tones, count: 420, body: ['#6a4450', '#9a5f56', '#7c4d50', '#c68461'] });
     ctx.restore();
-    ctx.strokeStyle = 'rgba(66,42,48,.6)';
-    ctx.lineWidth = 2.6;
-    trace(ctx, hole.slice(0, Math.ceil(hole.length * 0.62)));
+    ctx.strokeStyle = 'rgba(255,216,158,.9)';
+    ctx.lineWidth = 2.4;
+    trace(ctx, HOLE.slice(1, HOLE.length - 1));
     ctx.stroke();
-    surfFoot(ctx, -152, -108, 31);
-    surfFoot(ctx, -66, -22, 31);
-    ctx.fillStyle = '#8d9a62';
-    for (let i = 0; i < 16; i++) {
+    ctx.strokeStyle = 'rgba(255,190,130,.32)';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.fillStyle = '#8b8a58';
+    ARCH.forEach(([x, y], i) => {
+      if (i % 2 || y > -174) return;
       ctx.beginPath();
-      ctx.ellipse(-116 + i * 4.3, -78 - Math.sin((i / 15) * Math.PI) * 14, 5, 2.6, 0, 0, 7);
+      ctx.ellipse(x, y + 0.6, 6.6, 2.7, 0, 0, 7);
       ctx.fill();
-    }
+    });
+    surfFoot(ctx, -116, -54, 49);
+    surfFoot(ctx, 42, 96, 49);
+
+    rock(ctx, NEEDLE, [-206, -108, -128, 63], 61, { ...tones, count: 170, body: ['#5b3b47', '#94584f', '#dc9a6d'] });
+    surfFoot(ctx, -208, -126, 62);
   };
 
   const mugu = ctx => {
@@ -329,6 +380,7 @@
   const PLACES = [
     { paint: losAngeles, mirror: 0.36 },
     { paint: malibu, mirror: 0.34 },
+    { paint: elMatador, mirror: 0.2 },
     { paint: mugu, mirror: 0.42 },
     { paint: sanDiego, mirror: 0.42 },
   ];
@@ -695,6 +747,43 @@
     ctx.restore();
   };
 
+  const longPier = (ctx, x, y, unit) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(unit, unit);
+    ctx.strokeStyle = '#8b7568';
+    ctx.lineWidth = 1.9;
+    for (let i = 0; i < 27; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-190 + i * 10.4, -13);
+      ctx.lineTo(-191 + i * 10.4, 13 + (i % 2) * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#c0a68c';
+    ctx.fillRect(-196, -17, 282, 5);
+    ctx.strokeStyle = 'rgba(255,252,244,.9)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-196, -22);
+    ctx.lineTo(86, -22);
+    ctx.stroke();
+    for (const [at, wide, tall] of [[6, 30, 19], [46, 32, 22]]) {
+      ctx.fillStyle = sideways(ctx, at, at + wide, ['#ffffff', '#f4f0e6', '#d7dcdc']);
+      ctx.fillRect(at, -17 - tall, wide, tall);
+      shape(ctx, [[at - 3, -17 - tall], [at + 5, -27 - tall], [at + wide - 5, -27 - tall], [at + wide + 3, -17 - tall]], '#5d93b4');
+      ctx.fillStyle = 'rgba(74,116,142,.75)';
+      for (let k = 4; k < wide - 5; k += 7.4) ctx.fillRect(at + k, -12 - tall, 4, 6.6);
+      ctx.strokeStyle = '#5d93b4';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(at + wide / 2, -27 - tall);
+      ctx.lineTo(at + wide / 2, -40 - tall);
+      ctx.stroke();
+      shape(ctx, [[at + wide / 2, -40 - tall], [at + wide / 2 + 9, -37.6 - tall], [at + wide / 2, -35 - tall]], '#e8604f');
+    }
+    ctx.restore();
+  };
+
   const lifeguard = (ctx, x, y, unit) => {
     ctx.save();
     ctx.translate(x, y);
@@ -929,6 +1018,6 @@
   };
 
   Mazal.coast = {
-    BOX, PLACES, dice, develop, growPalm, starling, car, pier, lifeguard, boards, agave, umbrella, gull, surfer, seaLions, sail,
+    BOX, PLACES, DREAM: [NEEDLE, ARCH, HOLE, STUMP, BLUFF], dice, develop, longPier, growPalm, starling, car, pier, lifeguard, boards, agave, umbrella, gull, surfer, seaLions, sail,
   };
 })();

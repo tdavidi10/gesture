@@ -2,12 +2,16 @@
   const Mazal = (window.Mazal = window.Mazal || {});
   const { ease, mix, clamp } = Mazal;
   const scenes = (Mazal.scenes = Mazal.scenes || {});
-  const { BOX, PLACES } = Mazal.coast;
+  const { BOX, PLACES, DREAM } = Mazal.coast;
   const HORIZON = 0.62;
   const CRUISE = 0.27;
   const ROLLS_ON = 0.42;
   const BLANKET = 0.29;
-  const DAY = [[-1, 1, 0.5], [0, 1.44, 0.82], [1, 1.24, 0.8], [2, 1.05, 0.77], [3, 0.87, 0.5]];
+  const DAY = [[-1, 1, 0.5], [0, 1.44, 0.82], [1, 1.24, 0.8], [2, 1.13, 0.5], [3, 1.05, 0.77], [4, 0.87, 0.5]];
+  const MATADOR = 2;
+  const GOLDEN = 0.83;
+  const BRUSH = 50;
+  const PAINTED = 0.62;
 
   const dayAt = at => {
     const i = clamp(Math.floor(at) + 1, 0, DAY.length - 2);
@@ -27,10 +31,12 @@
   const MIDDLE = [
     { place: 0, x: 96, y: 0.052, paint: (ctx, x, y, unit, now) => Mazal.coast.pier(ctx, x, y, unit * 0.92, now) },
     { place: 1, x: 128, y: 0.074, paint: (ctx, x, y, unit, now) => Mazal.coast.surfer(ctx, x + Math.sin(now / 4200) * 16 * unit, y, unit, now) },
+    { place: 1, x: -62, y: 0.044, paint: (ctx, x, y, unit) => Mazal.coast.longPier(ctx, x, y, unit) },
+    { place: 2.5, x: 0, y: 0.034, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 1.1, now, ['#fffaf0', '#f4cdb4']) },
     { place: 1.5, x: 0, y: 0.03, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit, now, ['#ffffff', '#f6e3cb']) },
-    { place: 3, x: -148, y: 0.022, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 0.8, now + 700, ['#fff1dc', '#f5b9a0']) },
-    { place: 3, x: -92, y: 0.04, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 1.15, now, ['#fff6e6', '#f2a48f']) },
-    { place: 3, x: 128, y: 0.062, paint: (ctx, x, y, unit, now) => Mazal.coast.seaLions(ctx, x, y, unit * 0.95, now) },
+    { place: 4, x: -148, y: 0.022, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 0.8, now + 700, ['#fff1dc', '#f5b9a0']) },
+    { place: 4, x: -92, y: 0.04, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 1.15, now, ['#fff6e6', '#f2a48f']) },
+    { place: 4, x: 128, y: 0.062, paint: (ctx, x, y, unit, now) => Mazal.coast.seaLions(ctx, x, y, unit * 0.95, now) },
   ];
 
   const NEAR = [
@@ -47,18 +53,20 @@
     { place: 1, x: 226, y: 0, palm: 2 },
     { place: 1.4, x: 0, y: 0, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit) },
     { place: 1.62, x: 0, y: 0, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit * 0.8) },
-    { place: 2, x: -128, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit * 1.05) },
-    { place: 2.35, x: 0, y: 0, palm: 1 },
-    { place: 2.52, x: 0, y: 0, palm: 0 },
-    { place: 2.7, x: 0, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.lifeguard(ctx, x, y, unit * 1.1) },
-    { place: 3, x: 246, y: 0, palm: 0 },
+    { place: 2.42, x: 0, y: 0, palm: 2 },
+    { place: 2.6, x: 0, y: 0, palm: 1 },
+    { place: 3, x: -128, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit * 1.05) },
+    { place: 3.35, x: 0, y: 0, palm: 1 },
+    { place: 3.52, x: 0, y: 0, palm: 0 },
+    { place: 3.7, x: 0, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.lifeguard(ctx, x, y, unit * 1.1) },
+    { place: 4, x: 246, y: 0, palm: 0 },
   ];
 
   const PALMS = [[232, 0.1, 5], [204, -0.09, 21], [262, 0.05, 9]];
 
   const createCoast = film => {
     const { ink, size, sky, stage } = film;
-    const look = { at: -1, speed: 0, rise: 0, alpha: 1, riders: 1, sitters: 0, kite: 0, string: 1, roll: 0, warm: 0 };
+    const look = { at: -1, speed: 0, rise: 0, alpha: 1, riders: 1, sitters: 0, kite: 0, string: 1, roll: 0, warm: 0, lines: 0, dream: 0, whole: 0, stroll: 0 };
     const roll = Mazal.coast.dice(41);
     const specks = Array.from({ length: 54 }, () => ({ x: roll(), y: roll(), size: 0.7 + roll() * 1.6, tone: Math.floor(roll() * 4) }));
     let sheets = [];
@@ -85,7 +93,7 @@
     };
     const getReady = async scope => {
       for (let i = 0; i < PLACES.length + PALMS.length; i++) {
-        develop([4, 5, 6, 0, 1, 2, 3][i]);
+        develop((i + PLACES.length) % (PLACES.length + PALMS.length));
         await scope.wait(90);
       }
     };
@@ -102,17 +110,154 @@
     const car = () => ({ x: carX(), y: roadY(carX()) });
     const sitters = () => ({ x: size.width * (size.wide ? 0.4 : BLANKET), y: floor() + 1 * unit() });
 
+    const mask = document.createElement('canvas');
+    const canvas = document.createElement('canvas');
+    mask.width = BOX.half;
+    mask.height = (BOX.above + BOX.below) / 2;
+    const brush = mask.getContext('2d');
+    const cells = [];
+    for (let x = -190; x <= 190; x += 38) for (let y = -172; y <= 50; y += 37) cells.push({ x, y, done: false });
+    const toVision = at => ({ x: (at.x - slide(MATADOR, 1)) / wide(), y: (at.y - base()) / wide() });
+    const fromVision = ({ x, y }) => ({ x: slide(MATADOR, 1) + x * wide(), y: base() + y * wide() });
+    const stamp = ({ x, y }) => {
+      for (let i = 0; i < 3; i++) {
+        const near = { x: (x + BOX.half + (roll() - 0.5) * 34) / 2, y: (y + BOX.above + (roll() - 0.5) * 34) / 2 };
+        const radius = (BRUSH * (0.7 + roll() * 0.6)) / 2;
+        const wash = brush.createRadialGradient(near.x, near.y, radius * 0.2, near.x, near.y, radius);
+        wash.addColorStop(0, 'rgba(0,0,0,.5)');
+        wash.addColorStop(0.7, 'rgba(0,0,0,.3)');
+        wash.addColorStop(1, 'rgba(0,0,0,0)');
+        brush.fillStyle = wash;
+        brush.fillRect(near.x - radius, near.y - radius, radius * 2, radius * 2);
+      }
+      for (const cell of cells) if (Math.hypot(cell.x - x, cell.y - y) < BRUSH * 0.88) cell.done = true;
+    };
+    const paint = (from, to) => {
+      const [a, b] = [toVision(from), toVision(to)];
+      const steps = Math.max(1, Math.ceil(film.distance(a, b) / 11));
+      for (let i = 1; i <= steps; i++) stamp({ x: mix(a.x, b.x, i / steps), y: mix(a.y, b.y, i / steps) });
+      return cells.filter(cell => cell.done).length / cells.length;
+    };
+
+    const paintVision = (ctx, x, u) => {
+      const place = [x - BOX.half * u, base() - BOX.above * u, BOX.half * 2 * u, (BOX.above + BOX.below) * u];
+      const sheet = sheets[MATADOR];
+      if (look.whole >= 1) {
+        ctx.drawImage(sheet, ...place);
+        return;
+      }
+      if (canvas.width !== sheet.width || canvas.height !== sheet.height) Object.assign(canvas, { width: sheet.width, height: sheet.height });
+      const wet = canvas.getContext('2d');
+      wet.globalCompositeOperation = 'source-over';
+      wet.clearRect(0, 0, canvas.width, canvas.height);
+      wet.drawImage(mask, 0, 0, canvas.width, canvas.height);
+      if (look.whole > 0) {
+        const reach = canvas.width * 0.75 * look.whole * 1.4;
+        const bloom = wet.createRadialGradient(canvas.width / 2, canvas.height * 0.6, Math.max(0, reach - canvas.width * 0.3), canvas.width / 2, canvas.height * 0.6, reach);
+        bloom.addColorStop(0, '#000');
+        bloom.addColorStop(1, 'rgba(0,0,0,0)');
+        wet.fillStyle = bloom;
+        wet.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      wet.globalCompositeOperation = 'source-in';
+      wet.drawImage(sheet, 0, 0);
+      ctx.drawImage(canvas, ...place);
+    };
+
+    const paintOutlines = ctx => {
+      const shown = look.lines * (1 - look.whole);
+      if (shown <= 0.003) return;
+      DREAM.forEach((line, i) => {
+        const drawn = clamp(look.lines * (DREAM.length * 0.55 + 1) - i * 0.55, 0, 1);
+        const points = line.slice(0, Math.ceil(line.length * drawn)).filter((point, k) => k % 3 === 0).map(([x, y]) => fromVision({ x, y }));
+        if (points.length > 1) Mazal.ink.thread(ctx, points, { width: 1.7 * wide(), alpha: 0.85 * (1 - look.whole), glow: 0 });
+      });
+    };
+
+    const paintLight = (ctx, now) => {
+      const strength = look.whole * clamp(1 - Math.abs(look.at - MATADOR) * 3, 0, 1);
+      if (strength <= 0.003) return;
+      const u = wide();
+      const sun = { x: size.width * sky.dawn.sunX, y: base() - size.height * 0.03 };
+      const breath = 1 + (stage.calm ? 0 : Math.sin(now / 1300) * 0.06);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [lean, wideness, power] of [[-0.62, 0.1, 0.1], [-0.3, 0.16, 0.13], [0, 0.22, 0.17], [0.27, 0.14, 0.13], [0.56, 0.1, 0.09]]) {
+        const long = 250 * u;
+        const ray = ctx.createLinearGradient(sun.x, sun.y, sun.x + lean * long, sun.y + long);
+        ray.addColorStop(0, 'rgba(255,206,140,0)');
+        ray.addColorStop(0.16, 'rgba(255,206,140,0)');
+        ray.addColorStop(0.42, `rgba(255,206,140,${power * 0.42 * strength * breath})`);
+        ray.addColorStop(1, 'rgba(255,190,130,0)');
+        ctx.fillStyle = ray;
+        for (const share of [1.25, 1, 0.76, 0.52, 0.3]) {
+          ctx.beginPath();
+          ctx.moveTo(sun.x - 7 * u * share, sun.y);
+          ctx.lineTo(sun.x + (lean - wideness * share) * long, sun.y + long);
+          ctx.lineTo(sun.x + (lean + wideness * share) * long, sun.y + long);
+          ctx.lineTo(sun.x + 7 * u * share, sun.y);
+          ctx.fill();
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      Mazal.ink.glow(ctx, 'ivory', sun.x, sun.y, 120 * u * breath, 0.3 * strength);
+    };
+
+    const paintStroll = (ctx, now) => {
+      if (look.stroll <= 0.003) return;
+      const u = unit();
+      const from = car();
+      const x = ease.inOut(clamp(look.stroll, 0, 1));
+      const goal = { x: size.width * (size.wide ? 0.44 : 0.33), y: beach() + 9 * u };
+      const step = Math.abs(Math.sin(look.stroll * Math.PI * 5)) * 7 * u * (look.stroll < 1 ? 1 : 0);
+      for (let i = 1; i <= 8; i++) {
+        const way = i / 9;
+        if (way > x) break;
+        ctx.fillStyle = `rgba(122,74,66,${0.26 * clamp((x - way) * 6, 0, 1)})`;
+        ctx.beginPath();
+        ctx.ellipse(mix(from.x - 8 * u, goal.x + 16 * u, way), mix(from.y - 6 * u, goal.y + 19 * u, way) + (i % 2 ? 2.4 : -2.4) * u, 3 * u, 1.5 * u, 0, 0, 7);
+        ctx.fill();
+      }
+      const spots = [{ who: 'him', away: 0, from: -6, size: 18, open: true, beat: 0 }, { who: 'her', away: 43, from: 21, size: 19, open: false, beat: 1.4 }].map(star => ({
+        ...star,
+        x: mix(from.x + star.from * u, goal.x + star.away * u, x),
+        y: mix(from.y - 36 * u, goal.y, x) - Math.sin(Math.PI * Math.min(1, look.stroll * 4)) * 12 * u,
+      }));
+      const foot = 20 * u;
+      ctx.save();
+      ctx.globalAlpha = 0.2 * x;
+      for (const star of spots) {
+        ctx.save();
+        ctx.translate(star.x, star.y + foot * 1.9);
+        ctx.scale(1, -0.8);
+        Mazal.coast.starling(ctx, { x: 0, y: 0, size: star.size * u, who: star.who, turn: 0, open: star.open, wave: 0.2 });
+        ctx.restore();
+      }
+      ctx.restore();
+      for (const star of spots) {
+        const nod = Math.sin(now / 800 + star.beat) * 0.06 + Math.sin(look.stroll * Math.PI * 10 + star.beat) * 0.12 * (look.stroll < 1 ? 1 : 0);
+        Mazal.coast.starling(ctx, { x: star.x, y: star.y - step, size: star.size * u, who: star.who, turn: nod, open: star.open, wave: star.who === 'her' ? 0.35 : 0.15 });
+      }
+      if (x > 0.3) {
+        const [him, her] = spots;
+        Mazal.ink.thread(ctx, Mazal.ink.sagging({ x: him.x + 16 * u, y: him.y - step - 4 * u }, { x: her.x - 17 * u, y: her.y - step - 4 * u }, 7 * u), { width: 2 * u, alpha: clamp((x - 0.3) * 4, 0, 1), glow: 0 });
+      }
+    };
+
     const paintFar = (ctx, now) => {
       const u = wide();
       PLACES.forEach((place, i) => {
         const x = slide(i, 1);
         if (!seen(x, BOX.half * u)) return;
         develop(i);
+        if (i === MATADOR) {
+          paintVision(ctx, x, u);
+          return;
+        }
         ctx.globalAlpha = look.alpha;
         ctx.drawImage(sheets[i], x - BOX.half * u, base() - BOX.above * u, BOX.half * 2 * u, (BOX.above + BOX.below) * u);
         ctx.globalAlpha = 1;
       });
-      const flock = slide(2, FAR.birds) + (Math.sin(now / 9000) * 40 + 20) * u;
+      const flock = slide(3, FAR.birds) + (Math.sin(now / 9000) * 40 + 20) * u;
       if (seen(flock, 160 * u)) {
         for (let i = 0; i < 7; i++) {
           const rank = Math.ceil(i / 2);
@@ -121,7 +266,7 @@
           Mazal.coast.gull(ctx, flock + (rank * 21 * side + rank * 7) * u, base() - (190 - rank * 9 - Math.sin(now / 1900) * 5) * u, 10.5 * u, flap, 'rgba(74,60,76,.85)');
         }
       }
-      for (const [place, away, height, span, beat] of [[-1, 60, 96, 11, 0], [-1, 104, 84, 8, 2], [0, 84, 158, 8, 1], [1, -120, 150, 10, 3], [1, -88, 168, 7, 5], [3, -60, 128, 9, 4], [3, -24, 142, 7, 1]]) {
+      for (const [place, away, height, span, beat] of [[-1, 60, 96, 11, 0], [-1, 104, 84, 8, 2], [0, 84, 158, 8, 1], [1, -120, 150, 10, 3], [1, -88, 168, 7, 5], [2.4, -30, 150, 9, 2], [2.5, 10, 162, 7, 4], [4, -60, 128, 9, 4], [4, -24, 142, 7, 1]]) {
         const x = slide(place, FAR.birds) + (away + Math.sin(now / 5200 + beat) * 22) * u;
         if (seen(x, 30 * u)) Mazal.coast.gull(ctx, x, base() - (height + Math.sin(now / 2300 + beat) * 6) * u, span * u, Math.sin(now / 330 + beat) * 0.4 * (0.5 + 0.5 * Math.sin(now / 2600 + beat)), 'rgba(58,60,78,.6)');
       }
@@ -280,7 +425,7 @@
       const at = car();
       Mazal.coast.car(ctx, {
         ...at, unit: u, pitch: Math.atan2(roadY(at.x + 30 * u) - roadY(at.x - 30 * u), 60 * u), roll: look.roll,
-        wind, riders: look.sitters > 0.003 ? 0 : 1, now, bounce: wind * Math.sin(now / 64) * 0.7,
+        wind, riders: look.sitters > 0.003 || look.stroll > 0.003 ? 0 : 1, now, bounce: wind * Math.sin(now / 64) * 0.7,
       });
       if (look.kite > 0.003) {
         const { points, heart } = kitePath(now);
@@ -294,9 +439,12 @@
       look.roll -= (look.speed * gap() * 1.75 * dt) / 1000 / (11 * unit());
       look.warm = clamp((1.16 - sky.dawn.t) / 0.28, 0, 1);
       paintFar(ctx, now);
+      paintOutlines(ctx);
       paintBeach(ctx, now);
+      paintLight(ctx, now);
       paintNear(ctx);
       paintUs(ctx, now);
+      paintStroll(ctx, now);
       if (look.warm > 0.01) {
         ctx.globalCompositeOperation = 'source-atop';
         ctx.fillStyle = `rgba(255,132,98,${0.12 * look.warm})`;
@@ -304,7 +452,7 @@
         ctx.globalCompositeOperation = 'source-over';
       }
     });
-    return { look, car, sitters, kitePath, getReady, remove };
+    return { look, car, sitters, kitePath, getReady, paint, fromVision, remove };
   };
 
   const drive = (film, scope, coast, goal, label) => scope.task(finish => {
@@ -343,6 +491,99 @@
     return inner.close;
   });
 
+  const imagine = (film, scope, coast, label) => scope.task(finish => {
+    const { touch, sound, dust, size } = film;
+    const { look } = coast;
+    const inner = film.stage.openScope();
+    let last = null;
+    let hum = null;
+    let share = 0;
+    let note = 0;
+    let spent = 0;
+
+    const quiet = () => {
+      if (hum) hum.release();
+      hum = null;
+      last = null;
+    };
+    const done = () => {
+      quiet();
+      inner.close();
+      finish();
+    };
+    const draw = at => {
+      share = coast.paint(last || at, at);
+      last = at;
+      if (hum) hum.set(clamp(share / PAINTED, 0, 1));
+      const goal = Math.floor((share / PAINTED) * 6);
+      if (goal > note) {
+        note = goal;
+        sound.star(1 + goal);
+        film.buzz(9);
+      }
+      if (share >= PAINTED) done();
+    };
+    const press = state => {
+      hum = hum || sound.gather(0.1);
+      film.buzz(6);
+      draw({ x: state.x, y: state.y });
+    };
+    inner.defer(quiet);
+    inner.defer(touch.on('press', press));
+    inner.defer(touch.on('move', state => {
+      if (!touch.state.down) return;
+      if (!hum) press(state);
+      else draw({ x: state.x, y: state.y });
+    }));
+    inner.defer(touch.on('lift', quiet));
+    inner.each(dt => {
+      look.dream = mix(clamp(share / PAINTED, 0, 1) * 0.6, look.dream, Math.exp(-dt / 500));
+      spent += dt;
+      if (!last || !touch.state.down || spent < 90) return;
+      spent = 0;
+      dust.burst(last.x, last.y, 2, 60 * size.unit, 'warm');
+    });
+    const middle = () => coast.fromVision({ x: 0, y: -60 });
+    const follow = film.handle(inner, label, done);
+    inner.each(() => follow(middle()));
+    film.guide(inner, 1400, x => coast.fromVision({ x: mix(-150, 150, x), y: -70 - Math.sin(x * Math.PI * 2) * 50 }));
+    film.offer(inner, 15000, done);
+    return inner.close;
+  });
+
+  const dreamUp = async (film, scope, coast, stop) => {
+    const { sound, spot, dust, size } = film;
+    const { look } = coast;
+    const { dream } = stop;
+    const opening = film.say(scope, dream.open, 'line', spot.high);
+    await scope.wait(2600);
+    await scope.to(look, { lines: 1 }, 2200, ease.inOut);
+    const hint = film.say(scope, dream.paint, 'hint', spot.hint);
+    await imagine(film, scope, coast, dream.paint);
+    hint.leave();
+    opening.leave();
+    sound.sunrise();
+    film.buzz([20, 40, 20, 40, 60]);
+    scope.to(look, { dream: 1 }, 2600, ease.soft);
+    await scope.to(look, { whole: 1 }, 2200, ease.soft);
+    const sun = coast.fromVision({ x: 0, y: -28 });
+    dust.burst(sun.x, sun.y, 30, 210 * size.unit, 'warm');
+    const name = film.say(scope, stop.name, 'place', spot.top);
+    sound.land();
+    await scope.to(look, { stroll: 1 }, 3000, ease.linear);
+    const love = film.say(scope, dream.love, 'hand', spot.high);
+    await scope.wait(4300);
+    love.leave();
+    await scope.wait(650);
+    const real = film.say(scope, dream.real, 'title', spot.high);
+    sound.bloom();
+    sound.heartbeat(0.8);
+    film.buzz([30, 270, 34]);
+    await scope.wait(3400);
+    await scope.to(look, { stroll: 0 }, 1500, ease.linear);
+    return [name, real];
+  };
+
   scenes.coast = {
     score: 0,
     stand: film => Mazal.morningStand(film),
@@ -356,7 +597,11 @@
       film.branch(scope, coast.getReady);
       const sea = sound.sea(0.5);
       scope.defer(sea.release);
-      const day = scope.each(() => Object.assign(sky.dawn, dayAt(look.at)));
+      const day = scope.each(() => {
+        const hour = dayAt(look.at);
+        const near = look.dream * clamp(1 - Math.abs(look.at - MATADOR) * 1.5, 0, 1);
+        Object.assign(sky.dawn, { t: mix(hour.t, GOLDEN, near), sunX: mix(hour.sunX, 0.5, near) });
+      });
 
       scope.to(look, { rise: 1 }, 2600, ease.out);
       await scope.wait(1300);
@@ -382,6 +627,10 @@
         sound.star(3 + i * 2);
         film.buzz([14, 50, 14]);
         await scope.wait(350);
+        if (stop.dream) {
+          leaving = await dreamUp(film, scope, coast, stop);
+          continue;
+        }
         const name = film.say(scope, stop.name, 'place', spot.top);
         await scope.wait(900);
         const letter = film.say(scope, stop.letter, 'page', page());
