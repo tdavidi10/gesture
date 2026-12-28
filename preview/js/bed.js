@@ -11,6 +11,10 @@
   const WOOL_ANCHOR = { x: 220, y: 205 };
   const THREAD_ANCHOR = { x: 127, y: 228 };
   const THREAD_JOINT = { x: 1, y: 58 };
+  const QUILT_ANCHOR = { x: 220, y: 212 };
+  const ROLL_ANCHOR = { x: 220, y: 176 };
+  const ROLL_FACE = { x: 190, y: 164 };
+  const ROLL_END = { x: 284, y: 178 };
   const PILLOW_SPOT = { x: 290, y: 147, turn: 13 };
   const LIMBS = ['crown', 'right', 'rightFoot', 'leftFoot', 'left'];
   const LIMB_ANGLES = [-90, -18, 54, 126, 198];
@@ -45,6 +49,9 @@
     },
     foot: { x: 176, y: 207, turn: 214, out: 0 },
     trail: { x: 0, y: 0, long: 0, shine: 0, glow: 0 },
+    quilt: { x: 0, y: -4, slide: 0, wide: 1, tall: 1, turn: 0, alpha: 0 },
+    roll: { x: 184, y: 175, turn: 12, wide: 1, tall: 1, alpha: 0, hold: 0 },
+    yarn: { alpha: 0, long: 0, glow: 0 },
   };
 
   const NUDGED = {
@@ -150,6 +157,80 @@
       x: 268, y: 173, turn: -11, wide: 1, tall: 0.98,
       crown: [12, 30, 1], right: [6, 16, 1], rightFoot: [8, 10, 0.7], leftFoot: [0, 0, 0.8], left: [0, 0, 1],
       faceX: -2, faceY: 0, leftEye: 0, rightEye: 0, smile: 1.25,
+    },
+  };
+
+  const GIFTED = {
+    wool: { x: -38, wide: 0.72, turn: 8 },
+    quilt: { x: 50, y: -18, wide: 0.64, tall: 0.98, turn: -9, alpha: 1 },
+    her: { ...TOGETHER.her, x: 178, turn: 9, right: [0, 10, 1] },
+    him: { ...TOGETHER.him, x: 272, y: 170, smile: 1.7 },
+  };
+
+  const SHARED = {
+    wool: SLEEP.wool,
+    quilt: { x: -2, y: 8, wide: 1.02, tall: 0.95, turn: 0, alpha: 1 },
+    her: TOGETHER.her,
+    him: { ...TOGETHER.him, smile: 1.6 },
+  };
+
+  const HALVED = {
+    wool: { x: -30, wide: 0.78, turn: 6 },
+    quilt: { x: -36, y: 6, wide: 0.8, tall: 0.97, turn: 6, alpha: 1 },
+    her: {
+      x: 170, y: 168, turn: -12, wide: 1, tall: 1,
+      crown: [6, 14, 1], right: [12, 26, 1], rightFoot: [0, 0, 1], leftFoot: [0, 0, 1], left: [-2, -10, 1],
+      faceX: -5, faceY: 2, faceWide: 0.97, smile: 1.1,
+    },
+    him: {
+      x: 285, y: 164, turn: 3, wide: 1, tall: 1,
+      crown: [4, 14, 1], right: [2, 8, 1], rightFoot: [0, 0, 1], leftFoot: [0, 0, 1], left: [4, 10, 1],
+      faceX: -2, faceY: -1, leftEye: 1, rightEye: 0, lookX: 0, lookY: 0.05, brow: 0.6, smile: 0.7,
+    },
+  };
+
+  const CORNERED = {
+    wool: { x: -58, wide: 0.56, tall: 0.94, turn: 11 },
+    quilt: { x: -62, y: 4, wide: 0.66, tall: 0.98, turn: 11, alpha: 1 },
+    her: {
+      x: 158, y: 164, turn: -24, wide: 1, tall: 1,
+      crown: [8, 18, 1], right: [18, 30, 0.95], rightFoot: [0, 0, 1], leftFoot: [0, 0, 1], left: [-4, -12, 1],
+      faceX: -6, faceY: 3, faceWide: 0.95, smile: 1.2,
+    },
+    him: {
+      x: 304, y: 154, turn: 11, wide: 0.98, tall: 1.02, tremble: 0.8,
+      crown: [2, 10, 1], right: [6, 12, 1], rightFoot: [2, 4, 1], leftFoot: [2, 6, 1], left: [-64, -20, 1.12],
+      faceX: -1, faceY: -1, leftEye: 1.12, rightEye: 1.12, lookX: 0, lookY: 0.05, brow: 1.1, worry: 0.9, smile: 0, wobble: 1,
+    },
+  };
+
+  const ROLLED = {
+    wool: { x: -46, y: -6, wide: 0.3, tall: 0.5, turn: 12 },
+    quilt: { ...CORNERED.quilt, wide: 0.4, alpha: 0 },
+    roll: { x: 184, y: 175, turn: 12, wide: 1, tall: 1, alpha: 1, hold: 1 },
+    yarn: { alpha: 1, long: 1, glow: 0 },
+    her: {
+      x: 158, y: 158, turn: -17, wide: 1, tall: 1,
+      crown: [4, 10, 1.12], right: [0, 0, 0.3], rightFoot: [0, 0, 0.3], leftFoot: [0, 0, 0.3], left: [0, 0, 0.3],
+      faceX: 0, faceY: 0, faceWide: 1, smile: 1.45,
+    },
+    him: {
+      x: 322, y: 143, turn: 13, wide: 0.98, tall: 1.02, tremble: 0.8,
+      crown: [0, 6, 1], right: [18, -26, 0.98], rightFoot: [-2, 4, 1], leftFoot: [4, 6, 1], left: [-34, 26, 0.98],
+      faceX: -1, faceY: -2, leftEye: 1.1, rightEye: 1.1, lookX: 0, lookY: 0.05, brow: 0.9, worry: 1, smile: 0.7, wobble: 0,
+    },
+  };
+
+  const WARMED = {
+    wool: ROLLED.wool,
+    quilt: ROLLED.quilt,
+    roll: ROLLED.roll,
+    yarn: { alpha: 1, long: 1, glow: 1 },
+    her: { ...ROLLED.her, smile: 1.6 },
+    him: {
+      x: 298, y: 159, turn: -19, wide: 1, tall: 1, tremble: 0,
+      crown: [-8, -18, 1], right: [14, -20, 0.96], rightFoot: [2, 6, 1], leftFoot: [4, 8, 0.9], left: [-30, 20, 0.96],
+      faceX: -3, faceY: -1, leftEye: 0, rightEye: 0, lookX: 0, lookY: 0, brow: 0, worry: 0, smile: 1.5, wobble: 0,
     },
   };
 
@@ -305,6 +386,54 @@
 <path d="${CUFF_PATH}" fill="none" stroke="#a81f29" stroke-opacity=".5" stroke-width="7.5" stroke-dasharray="1.2 2.9"/>`);
   }
 
+  const QUILT_PATH = 'M90 178C108 166 138 172 160 180C182 188 199 197 219 197C239 197 256 187 278 181C302 173 332 166 350 178C361 191 357 209 346 217C343 231 327 239 315 239C307 251 290 257 277 255C263 266 240 268 220 263C200 268 177 266 163 255C150 257 133 251 125 239C113 239 97 231 94 217C83 209 79 191 90 178Z';
+  const QUILT_CUFF_PATH = 'M92 181C110 170 138 176 160 184C182 192 199 201 219 201C239 201 256 191 278 185C302 177 330 170 348 181';
+  const HEART_PATH = 'M0 3.6C-5.4 0 -4.4 -4.4 -1.9 -4.4C-.7 -4.4 0 -3.4 0 -2.6C0 -3.4 .7 -4.4 1.9 -4.4C4.4 -4.4 5.4 0 0 3.6Z';
+  const LILAC = '<stop stop-color="#d3c2f2"/><stop offset=".55" stop-color="#ad97da"/><stop offset="1" stop-color="#8069b4"/>';
+
+  function quilting(id) {
+    return `<pattern id="${id}" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="translate(6 4)"><path d="M0 0L34 34M34 0L0 34" stroke="#6a539f" stroke-opacity=".42" stroke-width="1.6"/><path d="M1.6 0L34 32.4M0 1.6L32.4 34M35.6 0L1.6 34" stroke="#f1e8ff" stroke-opacity=".34" stroke-width="1.1"/><path d="${HEART_PATH}" transform="translate(17 5) scale(.95)" fill="#fff1d9"/><path d="${HEART_PATH}" transform="translate(0 22) scale(.95)" fill="#fff1d9"/><path d="${HEART_PATH}" transform="translate(34 22) scale(.95)" fill="#fff1d9"/></pattern>`;
+  }
+
+  function quiltPicture() {
+    return pictureOf(`<linearGradient id="q" gradientUnits="userSpaceOnUse" x1="196" y1="172" x2="236" y2="268">${LILAC}</linearGradient>
+<radialGradient id="p"><stop stop-color="#fbf5ff" stop-opacity=".55"/><stop offset="1" stop-color="#fbf5ff" stop-opacity="0"/></radialGradient>${quilting('h')}
+<path d="${QUILT_PATH}" fill="#5b3a4a" opacity=".36" transform="translate(1.5 5)"/>
+<path d="${QUILT_PATH}" fill="url(#q)"/>
+<path d="${QUILT_PATH}" fill="url(#h)"/>
+<ellipse cx="150" cy="208" rx="50" ry="22" fill="url(#p)"/><ellipse cx="286" cy="208" rx="52" ry="22" fill="url(#p)"/>
+<path d="M163 255C160 247 161 240 165 233M277 255C281 247 280 240 276 232M125 239C124 231 127 225 132 220M315 239C317 231 314 225 309 219M220 263C218 252 219 242 221 233" fill="none" stroke="#5a4490" stroke-opacity=".32" stroke-width="4" stroke-linecap="round"/>
+<path d="${QUILT_CUFF_PATH}" fill="none" stroke="#7a62ad" stroke-opacity=".5" stroke-width="16" stroke-linecap="round" transform="translate(0 2.4)"/>
+<path d="${QUILT_CUFF_PATH}" fill="none" stroke="#fff4e0" stroke-width="13" stroke-linecap="round"/>
+<path d="${QUILT_CUFF_PATH}" fill="none" stroke="#d9b9a8" stroke-opacity=".75" stroke-width="1.3" stroke-dasharray="4 4" transform="translate(0 3.4)"/>`);
+  }
+
+  function spiral(turns, start) {
+    const steps = 60;
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const angle = start + i / steps * turns * Math.PI * 2;
+      const far = 25 - i / steps * 23;
+      return `${i ? 'L' : 'M'}${short(ROLL_END.x + Math.cos(angle) * far * 0.66)} ${short(ROLL_END.y + Math.sin(angle) * far)}`;
+    }).join('');
+  }
+
+  const ROLL_PATH = 'M140 178C136 146 162 123 198 121C234 119 266 128 285 148C301 160 303 192 288 206C270 224 238 229 208 227C172 225 143 209 140 178Z';
+  const ROLL_HOLE = 'M157 164A33 27.5 0 1 0 223 164A33 27.5 0 1 0 157 164Z';
+
+  function rollPicture() {
+    return pictureOf(`<linearGradient id="r" gradientUnits="userSpaceOnUse" x1="196" y1="120" x2="226" y2="230">${LILAC}</linearGradient>
+<radialGradient id="s"><stop stop-color="#fbf5ff" stop-opacity=".5"/><stop offset="1" stop-color="#fbf5ff" stop-opacity="0"/></radialGradient>
+<clipPath id="c"><path d="${ROLL_PATH}"/></clipPath>${quilting('t')}
+<path d="${ROLL_PATH}${ROLL_HOLE}" fill-rule="evenodd" fill="#5b3a4a" opacity=".34" transform="translate(1.5 5)"/>
+<path d="${ROLL_PATH}${ROLL_HOLE}" fill-rule="evenodd" fill="url(#r)"/>
+<path d="${ROLL_PATH}${ROLL_HOLE}" fill-rule="evenodd" fill="url(#t)"/>
+<g clip-path="url(#c)" fill="none" stroke-linecap="round"><path d="M229 120C243 148 240 196 214 229M255 126C269 152 266 192 246 224" stroke="#4d3a82" stroke-opacity=".3" stroke-width="9"/><path d="M225 119C239 148 236 196 210 229M251 125C265 152 262 192 242 224" stroke="#efe5ff" stroke-opacity=".75" stroke-width="2.6"/><path d="M150 206C172 224 214 230 250 224" stroke="#4d3a82" stroke-opacity=".2" stroke-width="12"/></g>
+<ellipse cx="206" cy="205" rx="44" ry="13" fill="url(#s)"/>
+<ellipse cx="${ROLL_END.x}" cy="${ROLL_END.y}" rx="19" ry="28.5" fill="#6f58a5"/><ellipse cx="${ROLL_END.x + 0.6}" cy="${ROLL_END.y}" rx="17" ry="26.4" fill="#cdbbef"/>
+<path d="${spiral(2.6, 0.6)}" fill="none" stroke="#7b63b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${spiral(2.6, 3.5)}" fill="none" stroke="#e2383b" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${ROLL_HOLE}" fill="none" stroke="#7a62ad" stroke-opacity=".55" stroke-width="11" transform="translate(.6 2)"/><path d="${ROLL_HOLE}" fill="none" stroke="#fff4e0" stroke-width="9"/><path d="${ROLL_HOLE}" fill="none" stroke="#d9b9a8" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="4 4"/>`);
+  }
+
   const PILLOW_PATH = 'M-37 -26C-45 -33 -37 -40 -29 -34C-11 -38 11 -38 29 -34C37 -40 45 -33 37 -26C42 -9 42 9 37 26C45 33 37 40 29 34C11 38 -11 38 -29 34C-37 40 -45 33 -37 26C-42 9 -42 -9 -37 -26Z';
 
   function drawPillow(parent, id) {
@@ -419,6 +548,19 @@
     draw(upper, 'path', { d: 'M0 -6C-9 17 7 37 1 58' });
     const lower = draw(upper, 'path', { d: 'M0 0C-5 17.5 -21 26 -17 43C-13 56 2 54 -2 44' });
     return { upper, lower };
+  }
+
+  function drawYarn(parent) {
+    const paint = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1, 'stroke-dasharray': '1 1.2' };
+    const group = draw(parent, 'g', {});
+    const glow = draw(group, 'g', {});
+    const strands = [
+      draw(glow, 'path', { ...paint, stroke: '#ff6a55', 'stroke-width': 15, 'stroke-opacity': 0.16 }),
+      draw(glow, 'path', { ...paint, stroke: '#ff8a6c', 'stroke-width': 8, 'stroke-opacity': 0.3 }),
+      draw(group, 'path', { ...paint, stroke: '#8f1822', 'stroke-width': 3.6, 'stroke-opacity': 0.55, transform: 'translate(.8 1.6)' }),
+      draw(group, 'path', { ...paint, stroke: '#f0413c', 'stroke-width': 3 }),
+    ];
+    return { group, glow, strands };
   }
 
   function createLimbs(name) {
@@ -602,6 +744,58 @@
     return multiply(multiply(slide, drape), shifted(-WOOL_ANCHOR.x, -WOOL_ANCHOR.y));
   }
 
+  function quiltMatrix(state, breath, tug) {
+    const swell = 1 + breath * 0.016;
+    const drape = placed(QUILT_ANCHOR.x + state['quilt.x'] + tug, QUILT_ANCHOR.y + state['quilt.y'] - breath * 0.8, state['quilt.turn'], state['quilt.wide'], state['quilt.tall'] * swell);
+    return multiply(drape, shifted(-QUILT_ANCHOR.x, -QUILT_ANCHOR.y));
+  }
+
+  function rollMatrix(state, breath) {
+    const swell = breath * 0.016;
+    const spot = placed(state['roll.x'], state['roll.y'] - breath * 0.6, state['roll.turn'], state['roll.wide'] * (1 + swell * 0.5), state['roll.tall'] * (1 + swell));
+    return multiply(spot, shifted(-ROLL_ANCHOR.x, -ROLL_ANCHOR.y));
+  }
+
+  function herMatrix(state, breath) {
+    const hold = state['roll.hold'];
+    if (hold <= 0) return starMatrix(state, 'her', breath);
+    const face = applyMatrix(rollMatrix(state, breath), ROLL_FACE);
+    return placed(state['her.x'] + (face.x - state['her.x']) * hold, state['her.y'] + (face.y - state['her.y']) * hold,
+      state['her.turn'] + state['roll.turn'] * hold, state['her.wide'], state['her.tall']);
+  }
+
+  function poseQuilt(quilt, roll, state, breath, tug) {
+    setLayerMatrix(quilt, quiltMatrix(state, breath, tug));
+    setLayerMatrix(roll, rollMatrix(state, breath));
+    quilt.style.opacity = short(state['quilt.alpha']);
+    roll.style.opacity = short(state['roll.alpha']);
+  }
+
+  function yarnPath(from, body, sway) {
+    const on = (x, y) => {
+      const spot = applyMatrix(body, { x, y });
+      return `${short(spot.x)} ${short(spot.y)}`;
+    };
+    const end = applyMatrix(body, { x: 45, y: 17 });
+    const hang = (x, y) => `${short(end.x + x + sway * y * 0.012)} ${short(end.y + y)}`;
+    return `M${short(from.x)} ${short(from.y)}C${short(from.x + 13)} ${short(from.y + 15)} ${on(-56, 28)} ${on(-41, 19)}`
+      + `C${on(-26, 10)} ${on(-17, 27)} ${on(0, 25)}C${on(17, 23)} ${on(26, 12)} ${on(45, 17)}`
+      + `C${hang(12, 5)} ${hang(8, 22)} ${hang(5, 33)}C${hang(2, 45)} ${hang(15, 48)} ${hang(14, 38)}`;
+  }
+
+  function poseYarn(yarn, thread, state, body, breath, sway) {
+    setOpacity(thread.upper, 1 - Math.max(state['yarn.alpha'], state['roll.alpha']));
+    setOpacity(yarn.group, state['yarn.alpha'] * Math.min(1, state['yarn.long'] * 20));
+    if (state['yarn.alpha'] <= 0) return;
+    const path = yarnPath(applyMatrix(rollMatrix(state, breath), ROLL_END), body, sway);
+    const hidden = short(1.1 * (1 - state['yarn.long']));
+    setOpacity(yarn.glow, state['yarn.glow'] * (0.8 + 0.2 * breath));
+    for (const strand of yarn.strands) {
+      write(strand, 'd', path);
+      write(strand, 'stroke-dashoffset', hidden);
+    }
+  }
+
   function poseWool(wool, lining, thread, state, sway, breath) {
     const matrix = woolMatrix(state, breath);
     const anchor = applyMatrix(matrix, THREAD_ANCHOR);
@@ -757,6 +951,105 @@
     ];
   }
 
+  function bringGift() {
+    const { her, him, quilt, wool } = GIFTED;
+    return [
+      at(0, 260, 'line', { quilt: { alpha: 1 } }),
+      at(0, 720, 'soft', { quilt: { x: 26, y: -150, turn: -15, wide: 0.6, tall: 0.78 } }),
+      at(720, 680, 'soft', { quilt: { x: 74, y: -92, turn: 13, wide: 0.64, tall: 0.72 } }),
+      at(1400, 440, 'drop', { quilt: { x: 50, y: 4, turn: -8, wide: 0.7, tall: 0.66 } }),
+      at(1840, 110, 'out', { him: { y: 180, wide: 1.12, tall: 0.84 }, quilt: { wide: 0.76, tall: 0.62 } }),
+      at(1950, 460, 'back', { him: { y: 172, wide: 1, tall: 1 }, quilt: { y: -6, wide: 0.64, tall: 0.86 } }),
+      at(1900, 150, 'back', { him: { leftEye: 1.15, rightEye: 1.15, brow: 1.3, smile: 0, gasp: 0.7, lookX: 0, lookY: -0.3 } }),
+      at(2050, 720, 'soft', { wool, her: { x: her.x, turn: her.turn, right: her.right } }),
+      at(2420, 240, 'soft', { him: { lookY: 1, gasp: 0, smile: 0.8, brow: 0.8 } }),
+      at(3000, 260, 'soft', { him: { lookY: 0.05, smile: 1.6, lid: 0.8, brow: 0.5 } }),
+      at(3500, 520, 'soft', { quilt: { y: quilt.y, tall: quilt.tall, turn: quilt.turn }, him: { x: him.x, y: him.y, turn: him.turn } }),
+      at(3900, 380, 'soft', { him: { leftEye: 0, rightEye: 0, brow: 0, smile: him.smile } }),
+      at(4300, 60, 'line', { him: { lid: 0 } }),
+    ];
+  }
+
+  function shareQuilt() {
+    const { her, him, quilt, wool } = SHARED;
+    return [
+      at(0, 460, 'soft', { her: { x: 186, turn: 4, right: [-14, -6, 2], yawn: 0.35 } }),
+      at(420, 900, 'soft', { quilt, wool: { x: 0, y: 0, wide: 1, tall: 1, turn: 0 } }),
+      at(420, 240, 'soft', { him: { leftEye: 0.9, rightEye: 0.9, lookX: -0.8, lookY: 0.1, brow: 0.5, smile: 1 } }),
+      at(1200, 560, 'soft', { her: { x: her.x, y: her.y, turn: her.turn, right: her.right, crown: her.crown, faceX: her.faceX, yawn: 0, smile: 1.4 } }),
+      at(1300, 460, 'soft', { him: { x: him.x, y: him.y, turn: him.turn, crown: him.crown, smile: him.smile } }),
+      at(1900, 340, 'soft', { him: { leftEye: 0, rightEye: 0, brow: 0, lookX: 0, lookY: 0 } }),
+    ];
+  }
+
+  function firstPull() {
+    const { her, him, quilt, wool } = HALVED;
+    return [
+      touched(1.05, 0.95),
+      at(90, 440, 'soft', { her }),
+      at(160, 560, 'soft', { quilt, wool }),
+      at(420, 380, 'soft', { him: { x: him.x, y: him.y, turn: him.turn, crown: him.crown, right: him.right, rightFoot: him.rightFoot, leftFoot: him.leftFoot, left: him.left, faceX: him.faceX, faceY: him.faceY } }),
+      at(900, 180, 'back', { him: { leftEye: 1, brow: 0.7, lookX: -0.95, lookY: 0.5, smile: 0, wobble: 0.8 } }),
+      at(1500, 190, 'soft', { him: { lookX: 0, lookY: 0.05 } }),
+      at(2300, 320, 'soft', { him: { wobble: 0, smile: him.smile, brow: him.brow } }),
+    ];
+  }
+
+  function secondPull() {
+    const { her, him, quilt, wool } = CORNERED;
+    return [
+      touched(1.05, 0.95),
+      at(90, 360, 'soft', { her: { yawn: 0.9 } }),
+      at(420, 420, 'soft', { her }),
+      at(420, 460, 'soft', { quilt, wool }),
+      at(560, 260, 'out', { him: { x: 300, y: 146, turn: 20, wide: 1.05, tall: 0.96, crown: [0, -4, 1.05], leftEye: 1.2, rightEye: 1.2, brow: 1.4, lookX: -0.7, lookY: 0.6, smile: 0, gasp: 0.8 } }),
+      at(700, 420, 'soft', { her: { yawn: 0 } }),
+      at(820, 420, 'back', { him: { x: him.x, y: him.y, turn: him.turn, wide: him.wide, tall: him.tall, crown: him.crown, right: him.right, rightFoot: him.rightFoot, leftFoot: him.leftFoot, left: him.left } }),
+      at(1240, 200, 'soft', { him: { gasp: 0, wobble: 1, worry: him.worry, tremble: him.tremble, leftEye: him.leftEye, rightEye: him.rightEye } }),
+      at(1560, 180, 'soft', { him: { lookX: 0, lookY: 0.05, brow: him.brow } }),
+    ];
+  }
+
+  function thirdPull() {
+    const { her, him, roll, wool } = ROLLED;
+    return [
+      touched(1.05, 0.95),
+      at(60, 260, 'soft', { her: { x: 150, turn: -34 }, quilt: { x: -74, turn: 6 } }),
+      at(100, 280, 'out', { him: { x: 286, y: 158, turn: -10, tremble: 0, wobble: 0, gasp: 0.6, brow: 1.4, left: [-50, -16, 1.35], lookX: -0.9, lookY: 0.6 } }),
+      at(420, 220, 'soft', { him: { x: 306, y: 150, turn: 18, gasp: 0 }, quilt: { x: -58, turn: 14 }, her: { x: 158, turn: -20 } }),
+      at(680, 220, 'drop', { him: { x: 280, y: 158, turn: -18, gasp: 1, left: [-46, -10, 1.7] }, quilt: { x: -80, wide: 0.5 }, her: { x: 148, turn: -40 } }),
+      at(760, 180, 'soft', { her: { right: her.right, rightFoot: her.rightFoot, leftFoot: her.leftFoot, left: her.left, crown: her.crown } }),
+      at(900, 100, 'line', { roll: { alpha: 1, hold: 1 } }),
+      at(900, 120, 'line', { quilt: { alpha: 0 }, wool }),
+      at(900, 940, 'soft', { roll: { x: roll.x, y: roll.y, turn: roll.turn } }),
+      at(900, 940, 'line', { her: { turn: her.turn, faceX: 0, faceY: 0, faceWide: 1 } }),
+      at(900, 520, 'out', { roll: { wide: 1.08, tall: 1.06 } }),
+      at(1840, 340, 'back', { roll: { wide: 1, tall: 1 }, her: { smile: her.smile } }),
+      at(900, 250, 'out', { him: { x: 344, y: 116, turn: 44, wide: 0.94, tall: 1.08, gasp: 1.1, leftEye: 1.25, rightEye: 1.25, left: [10, 20, 1.1], right: [6, 10, 1.1] } }),
+      at(1150, 420, 'back', { him: { x: him.x, y: him.y, turn: him.turn, wide: him.wide, tall: him.tall, crown: him.crown, rightFoot: him.rightFoot, leftFoot: him.leftFoot, right: [-6, -6, 1], left: [2, 6, 1] } }),
+      at(1600, 200, 'soft', { him: { gasp: 0, wobble: 1, worry: him.worry, brow: him.brow, tremble: him.tremble, leftEye: him.leftEye, rightEye: him.rightEye, lookX: -1, lookY: 0.4 } }),
+      at(2250, 180, 'soft', { him: { lookX: 0, lookY: 0.05 } }),
+      at(2850, 180, 'soft', { him: { lookX: -0.4, lookY: 1 } }),
+      at(2700, 40, 'line', { yarn: { alpha: 1 } }),
+      at(2740, 900, 'soft', { yarn: { long: 1 } }),
+      at(3300, 420, 'back', { him: { left: him.left, right: him.right } }),
+      at(3700, 200, 'soft', { him: { lookX: 0, lookY: 0.05, faceX: him.faceX, faceY: him.faceY } }),
+      at(4300, 340, 'soft', { him: { wobble: 0, smile: him.smile } }),
+    ];
+  }
+
+  function warmUp() {
+    const { her, him, yarn } = WARMED;
+    return [
+      at(0, 900, 'soft', { yarn }),
+      at(300, 500, 'soft', { him: { tremble: 0, worry: 0.2, brow: 0.4, smile: 1.1, lookX: -0.7, lookY: 0.8 } }),
+      at(900, 900, 'soft', { him: { x: him.x, y: him.y, turn: him.turn, wide: him.wide, tall: him.tall, crown: him.crown, right: him.right, rightFoot: him.rightFoot, leftFoot: him.leftFoot, left: him.left, faceX: him.faceX, faceY: him.faceY, lid: 0.9, lookX: -0.9, lookY: 0 } }),
+      at(1500, 500, 'soft', { roll: { x: 187 }, her: { smile: her.smile } }),
+      at(1900, 420, 'soft', { him: { leftEye: 0, rightEye: 0, brow: 0, worry: 0, smile: him.smile } }),
+      at(2330, 60, 'line', { him: { lid: 0, lookX: 0 } }),
+    ];
+  }
+
   function createScore(state) {
     let cues = [];
     let marks = [];
@@ -883,6 +1176,7 @@
 .mazal-bed-sleeper{all:unset;position:absolute;min-width:88px;min-height:88px;border-radius:44%;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mazal-bed-sleeper:focus-visible{box-shadow:0 0 0 2px rgba(251,241,220,.7)}
 .mazal-bed-sleeper:disabled{pointer-events:none}
+.mazal-bed-sleeper.pulls{touch-action:none;border-radius:16%}
 .mazal-bed-murmur{position:absolute;margin:0;max-width:none;letter-spacing:0;white-space:nowrap;color:#fbf1dc;font-family:"Gveret Levin","Frank Ruhl Libre",serif;font-weight:400;font-size:20px;font-size:max(19px,5.8cqw);line-height:1.2;text-shadow:0 0 14px rgba(5,13,22,.6)}
 .mazal-bed-murmur span{display:inline-block}`;
   }
@@ -926,9 +1220,13 @@
     const foot = drawFoot(cast, id);
     const thread = drawThread(cast);
     const wool = addPicture(boat, woolPicture());
+    const quilt = addPicture(boat, quiltPicture());
+    const roll = addPicture(boat, rollPicture());
+    const front = draw(boat, 'svg', { viewBox: `0 0 ${WIDTH} ${HEIGHT}`, 'aria-hidden': 'true', focusable: 'false' });
+    const yarn = drawYarn(front);
     const glow = addBox(root, 'div', 'mazal-bed-glow');
     return {
-      root, boat, streak, glow, him, her, foot, thread, wool, lining,
+      root, boat, streak, glow, him, her, foot, thread, wool, lining, quilt, roll, yarn,
       hisFace: drawHisFace(him.face), herFace: drawHerFace(her.face), sleeper: addSleeper(root, labels.sleeper),
     };
   }
@@ -972,6 +1270,8 @@
     const sway = { upper: { value: 0, speed: 0 }, lower: { value: 0, speed: 0 } };
     let time = 0;
     let tilt = 0;
+    let tug = 0;
+    let tugGoal = 0;
 
     function hisMatrix(breath, unturn) {
       if (state['him.free']) return multiply(unturn, starMatrix(state, 'him', 0));
@@ -984,7 +1284,7 @@
       scene.boat.style.transform = `translateY(${short(state['boat.lift'] / HEIGHT * 100)}%) rotate(${short(tilt)}deg)`;
       poseLimbs(scene.her, limbs.her);
       poseLimbs(scene.him, limbs.him);
-      poseBody(scene.her, starMatrix(state, 'her', hers));
+      poseBody(scene.her, herMatrix(state, hers));
       poseBody(scene.him, hisPlace);
       setOpacity(scene.him.root, state['him.alpha']);
       poseHerFace(scene.herFace, state);
@@ -992,6 +1292,10 @@
       poseFoot(scene.foot, state);
       poseTrail(scene.streak, scene.glow, state);
       poseWool(scene.wool, scene.lining, scene.thread, state, sway, hers);
+      setOpacity(scene.lining, 1 - state['roll.alpha']);
+      scene.wool.style.opacity = short(1 - state['roll.alpha']);
+      poseQuilt(scene.quilt, scene.roll, state, hers, tug);
+      poseYarn(scene.yarn, scene.thread, state, hisPlace, hers, sway.lower.value);
     }
 
     function step(seconds, alive, blinks) {
@@ -1001,6 +1305,7 @@
       const drift = Math.sin(time * 0.72) * alive;
       stepLimbs(HER, limbs.her, state, followMotion(motions.her, state, seconds), hers, seconds);
       stepLimbs(HIM, limbs.him, state, followMotion(motions.him, state, seconds), his, seconds);
+      tug += (tugGoal - tug) * (1 - Math.exp(-seconds * 14));
       stepSpring(boat, leanOf(state), 13, 1.25, seconds);
       tilt = boat.value + Math.sin(time * 0.87) * 1.15 * alive;
       stepSpring(sway.upper, drift * 3.4 - tilt * 0.8, 26, 2.6, seconds);
@@ -1026,6 +1331,18 @@
       settle();
     }
 
+    function pullAt(distance) {
+      tugGoal = distance;
+    }
+
+    function liftGift() {
+      Object.assign(state, { 'quilt.x': 66, 'quilt.y': -214, 'quilt.wide': 0.46, 'quilt.tall': 0.6, 'quilt.turn': 16, 'quilt.alpha': 0 });
+    }
+
+    function readyRoll() {
+      Object.assign(state, { 'roll.x': 176, 'roll.y': 168, 'roll.turn': 372, 'roll.wide': 0.74, 'roll.tall': 0.9 });
+    }
+
     function kick(speed) {
       boat.speed += speed;
     }
@@ -1049,7 +1366,7 @@
     }
 
     settle();
-    return { state, step, hold, kick, letGo, bringBack };
+    return { state, step, hold, kick, letGo, bringBack, pullAt, liftGift, readyRoll };
   }
 
   const HIT_AREAS = [
@@ -1057,7 +1374,9 @@
     { left: 33, top: 22, width: 46, height: 50 },
     { left: 27, top: 20, width: 56, height: 52 },
   ];
+  const PULL_AREA = { left: 12, top: 16, width: 76, height: 62 };
   const MURMUR_SPOTS = [{ x: 136, y: 50, turn: -4 }, { x: 272, y: 34, turn: 2.5 }, { x: 205, y: 44, turn: -4 }];
+  const PULLED_SPOTS = [{ x: 278, y: 62, turn: 3 }, { x: 272, y: 48, turn: -2.5 }, { x: 262, y: 44, turn: 2.5 }];
 
   function create(host, labels) {
     const scene = buildScene(host, labels);
@@ -1067,6 +1386,7 @@
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let phase = 'hidden';
     let pushes = 0;
+    let pulls = 0;
     let busy = false;
     let ending = Promise.resolve();
     let frame = 0;
@@ -1111,6 +1431,20 @@
     function speaking(start, text, spot, pace) {
       return { start, act: () => murmurs.speak(text, MURMUR_SPOTS[spot], pace) };
     }
+
+    function sighing(start, text, spot, pace) {
+      return { start, act: () => murmurs.speak(text, PULLED_SPOTS[spot], pace) };
+    }
+
+    const livelyPulls = [
+      { settled: 3000, cues: firstPull, marks: (text) => [jolting(160, -6), sighing(1500, text, 0, 120)] },
+      { settled: 3300, cues: secondPull, marks: (text) => [jolting(420, -8), sighing(1560, text, 1, 120)] },
+      { settled: 5400, cues: thirdPull, marks: (text) => [{ start: 0, act: puppets.readyRoll }, jolting(100, -5), jolting(900, -14), jolting(1150, 8), sighing(3700, text, 2, 170)] },
+    ];
+
+    const calmPulls = [HALVED, CORNERED, ROLLED].map((pose, i) => (
+      { settled: 2400, cues: () => [], marks: (text) => [posing(0, pose), sighing(420, text, i, 0)] }
+    ));
 
     const lively = [
       { settled: 3300, cues: firstPush, marks: (text) => [jolting(0, 3), jolting(1030, -10), speaking(2150, text, 0, 120)] },
@@ -1188,6 +1522,67 @@
       if (phase === 'climbing') phase = 'together';
     }
 
+    function calmly(pose) {
+      return score.play([], [posing(0, pose), { start: 900, act: () => {} }]);
+    }
+
+    async function gift() {
+      if (phase !== 'together') return;
+      phase = 'gifted';
+      busy = true;
+      if (!reduced.matches) puppets.liftGift();
+      await (reduced.matches ? calmly(GIFTED) : score.play(bringGift(), [jolting(1840, 10)]));
+      busy = false;
+    }
+
+    async function share(label) {
+      if (phase !== 'gifted') return;
+      phase = 'sharing';
+      busy = true;
+      await (reduced.matches ? calmly(SHARED) : score.play(shareQuilt(), []));
+      busy = false;
+      if (phase !== 'sharing') return;
+      phase = 'shared';
+      scene.sleeper.setAttribute('aria-label', label);
+      scene.sleeper.classList.add('pulls');
+      coverSleeper(PULL_AREA);
+      scene.sleeper.disabled = false;
+    }
+
+    function stretch(distance) {
+      if (phase === 'shared' && !busy) puppets.pullAt(clamp(distance, -20, 7));
+    }
+
+    async function pull(murmur) {
+      if (phase !== 'shared' || busy) return;
+      busy = true;
+      murmurs.hush();
+      puppets.pullAt(0);
+      const part = (reduced.matches ? calmPulls : livelyPulls)[pulls];
+      pulls += 1;
+      if (pulls === livelyPulls.length) {
+        phase = 'rolled';
+        scene.sleeper.disabled = true;
+      }
+      await perform(part, murmur);
+      busy = false;
+    }
+
+    async function warm() {
+      if (phase !== 'rolled') return;
+      phase = 'warm';
+      busy = true;
+      await ending;
+      murmurs.hush();
+      await (reduced.matches ? calmly(WARMED) : score.play(warmUp(), [jolting(900, -4)]));
+      busy = false;
+    }
+
+    function pointOn(x, y) {
+      const box = scene.root.getBoundingClientRect();
+      return { x: box.left + x / WIDTH * box.width, y: box.top + y / HEIGHT * box.height };
+    }
+
     async function vanish() {
       if (phase === 'destroyed' || phase === 'vanished') return;
       phase = 'vanished';
@@ -1209,12 +1604,11 @@
     }
 
     function fallPoint() {
-      const box = scene.root.getBoundingClientRect();
-      return { x: box.left + FALL.x / WIDTH * box.width, y: box.top + FALL.y / HEIGHT * box.height };
+      return pointOn(FALL.x, FALL.y);
     }
 
     coverSleeper(HIT_AREAS[0]);
-    return { el: scene.root, sleeper: scene.sleeper, appear, push, fallPoint, climbBack, vanish, destroy };
+    return { el: scene.root, sleeper: scene.sleeper, appear, push, fallPoint, climbBack, gift, share, stretch, pull, warm, pointOn, vanish, destroy };
   }
 
   window.Mazal = window.Mazal || {};

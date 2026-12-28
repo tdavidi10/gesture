@@ -5,6 +5,8 @@
   const SEVENTH = 7;
   const ASTERN = -Math.PI * 0.62;
   const WISH_TIME = 2600;
+  const NIGHTS = 14;
+  const PULL = 62;
   const JOLTS = [[[1030, 20]], [[1080, 26], [1520, 16]], [[1800, 34], [2610, 18], [3690, 8]]];
 
   const createComet = film => {
@@ -237,6 +239,149 @@
     return wish.comet;
   };
 
+  const nights = film => {
+    const { ink, size } = film;
+    const look = { alpha: 0, passed: 0 };
+    const remove = ink.add(8, (ctx, dt, now) => {
+      if (look.alpha <= 0.003) return;
+      const gap = 25 * size.unit;
+      const middle = size.height * (size.wide ? 0.86 : 0.8);
+      for (let i = 0; i < NIGHTS; i++) {
+        const x = size.width / 2 + (3 - (i % 7)) * gap;
+        const y = middle + (Math.floor(i / 7) - 0.5) * gap;
+        const lit = clamp(look.passed - i, 0, 1);
+        const pop = 1 + 1.1 * Math.sin(Math.PI * lit);
+        Mazal.ink.ring(ctx, x, y, 4.2 * size.unit, 0.42 * look.alpha * (1 - lit));
+        if (lit <= 0) continue;
+        Mazal.ink.glow(ctx, 'warm', x, y, 17 * size.unit * pop, 0.5 * lit * look.alpha);
+        Mazal.ink.star(ctx, x, y, (2.5 + 0.2 * Math.sin(now / 500 + i)) * size.unit * pop, lit * look.alpha, 'warm');
+      }
+    });
+    return { look, remove };
+  };
+
+  const twoWeeks = async (film, scope) => {
+    const { text, spot, size, sound } = film;
+    const calendar = nights(film);
+    scope.defer(calendar.remove);
+    const mine = film.say(scope, text.quilt.mine, 'line', spot.high);
+    scope.to(calendar.look, { alpha: 1 }, 500, ease.soft);
+    await scope.wait(500);
+    for (let i = 1; i <= NIGHTS; i++) {
+      sound.pluck(0.12 + (i / NIGHTS) * 0.3);
+      film.buzz(5);
+      await scope.to(calendar.look, { passed: i }, 165, ease.out);
+    }
+    await scope.wait(500);
+    const place = { x: spot.high.x - (70 * size.unit) / size.width, y: spot.high.y + (38 * size.unit) / size.height };
+    const aside = film.say(scope, text.quilt.aside, 'aside', place);
+    sound.squeeze();
+    film.buzz(12);
+    await scope.wait(2700);
+    mine.leave();
+    aside.leave();
+    await scope.to(calendar.look, { alpha: 0 }, 600, ease.soft);
+  };
+
+  const pullQuilt = (film, scope, bed, patience) => scope.task(finish => {
+    const inner = film.stage.openScope();
+    const reach = film.size.unit;
+    let from = null;
+    const done = () => {
+      from = null;
+      finish();
+    };
+    const grab = event => {
+      from = { x: event.clientX, y: event.clientY, pressed: true };
+      bed.sleeper.setPointerCapture(event.pointerId);
+      film.buzz(6);
+    };
+    const drag = event => {
+      if (!from && event.buttons) from = { x: event.clientX, y: event.clientY, pressed: false };
+      if (!from) return;
+      const across = event.clientX - from.x;
+      bed.stretch((across * 0.4) / reach);
+      if (Math.hypot(across, event.clientY - from.y) > PULL * reach) done();
+    };
+    inner.on(bed.sleeper, 'pointerdown', grab, false);
+    inner.on(bed.sleeper, 'pointermove', drag, false);
+    const lift = () => {
+      if (from && from.pressed) done();
+      from = null;
+      bed.stretch(0);
+    };
+    inner.on(bed.sleeper, 'pointerup', lift, false);
+    inner.on(bed.sleeper, 'pointercancel', lift, false);
+    inner.on(bed.sleeper, 'click', event => event.detail === 0 && done(), false);
+    film.guide(inner, patience, t => bed.pointOn(mix(272, 168, t), 214));
+    film.offer(inner, 14000, done);
+    return inner.close;
+  });
+
+  const threePulls = async (film, scope, bed) => {
+    const { text, spot, sound } = film;
+    const hint = film.say(scope, text.quilt.hint, 'hint', spot.hint);
+    for (const [i, murmur] of text.quilt.murmurs.entries()) {
+      await pullQuilt(film, scope, bed, i === 0 ? 1100 : 3200);
+      film.buzz([12, 18, 26][i]);
+      sound.paper();
+      if (i === 1) hint.leave();
+      film.branch(scope, async body => {
+        if (i < 2) {
+          await body.wait(420);
+          sound.squeeze();
+          return;
+        }
+        await body.wait(880);
+        sound.slip();
+        film.buzz([30, 40, 16]);
+        await body.wait(1860);
+        sound.pluck(0.5);
+      });
+      await scope.until(bed.pull(murmur));
+    }
+  };
+
+  const secondBlanket = async (film, scope, bed) => {
+    const { text, spot, size, sound, dust } = film;
+    await film.read(scope, text.quilt.open, 'line', spot.high, 300);
+    const gift = film.say(scope, text.quilt.gift, 'line', spot.high);
+    await scope.wait(700);
+    sound.paper();
+    film.branch(scope, async landing => {
+      await landing.wait(1840);
+      sound.land();
+      film.buzz(16);
+    });
+    await scope.until(bed.gift());
+    gift.leave();
+    await scope.wait(500);
+    await twoWeeks(film, scope);
+
+    const ask = film.say(scope, text.quilt.ask, 'line', spot.high);
+    await scope.wait(1700);
+    sound.sigh();
+    await scope.until(bed.share(text.quilt.hint));
+    await scope.wait(900);
+    ask.leave();
+    await scope.wait(500);
+    const really = film.say(scope, text.quilt.really, 'line', spot.high);
+    await threePulls(film, scope, bed);
+    await scope.wait(500);
+    really.leave();
+    await scope.wait(600);
+
+    const warming = scope.until(bed.warm());
+    warming.catch(() => {});
+    await film.read(scope, text.quilt.thread, 'line', spot.high, 700);
+    const middle = bed.pointOn(272, 190);
+    sound.knot(0);
+    film.buzz([10, 60, 14]);
+    dust.burst(middle.x, middle.y, 14, 90 * size.unit, 'warm');
+    await film.read(scope, text.quilt.warm, 'line', spot.high, 1100);
+    await warming;
+  };
+
   scenes.bed = {
     stand: film => {
       const { chart, sky } = film;
@@ -294,6 +439,7 @@
       back.leave();
       scope.to(wish, { alpha: 0 }, 900, ease.soft);
       await scope.wait(500);
+      await secondBlanket(film, scope, bed);
       await scope.until(bed.vanish());
     },
   };
