@@ -17,6 +17,11 @@
   const SUNSET = 0.735;
   const NIGHT = 0.3;
   const GOLDEN = 0.83;
+  const HUMPS = [[0.36, 0.17, 1], [0.61, 0.125, 0.6], [0.775, 0.07, 0.22]];
+  const CREST = 0.35;
+  const AGAIN = 0.55;
+  const LANDED = 0.8;
+  const TICKET = 1900;
   const BRUSH = 50;
   const PAINTED = 0.62;
 
@@ -82,7 +87,7 @@
 
   const createCoast = film => {
     const { ink, size, sky, stage } = film;
-    const look = { at: -1, speed: 0, rise: 0, alpha: 1, riders: 1, sitters: 0, kite: 0, string: 1, roll: 0, warm: 0, lines: 0, dream: 0, whole: 0, stroll: 0, seated: 1, park: 0, late: 0, bags: 0, tied: 0, night: 0 };
+    const look = { at: -1, speed: 0, rise: 0, alpha: 1, riders: 1, sitters: 0, kite: 0, string: 1, roll: 0, warm: 0, lines: 0, dream: 0, whole: 0, stroll: 0, seated: 1, park: 0, late: 0, bags: 0, tied: 0, night: 0, hills: 0, thrill: 0, scare: 0 };
     const slot = { pull: 0, spins: [0, 1, 3], win: 0, power: 0, finger: null };
     const roll = Mazal.coast.dice(41);
     const specks = Array.from({ length: 54 }, () => ({ x: roll(), y: roll(), size: 0.7 + roll() * 1.6, tone: Math.floor(roll() * 4) }));
@@ -127,12 +132,26 @@
     const seen = (x, reach) => x > -reach && x < size.width + reach;
     const ground = () => look.at * gap() * 1.75;
 
-    const roadY = x => {
+    const placeOn = x => look.at - (x - size.width / 2) / (gap() * 1.75);
+    const steep = () => Math.min(132 * unit(), size.height * 0.15) * (stage.calm ? 0.45 : 1);
+    const hump = place => HUMPS.reduce((sum, [middle, half, tall]) => {
+      const away = (place - middle) / half;
+      return Math.abs(away) < 1 ? sum + tall * Math.cos((away * Math.PI) / 2) ** 2 : sum;
+    }, 0);
+    const lift = x => (look.hills > 0.003 ? hump(placeOn(x)) * steep() * look.hills : 0);
+    const flatY = x => {
       const far = (x - ground()) / unit();
       return base() + sunk() + size.height * 0.187 + (Math.sin(far / 88) * 3 + Math.sin(far / 41 + 1) * 1.1) * unit();
     };
+    const roadY = x => flatY(x) - lift(x);
     const carX = () => size.width * ((size.wide ? 0.56 : 0.65) + 0.155 * look.park);
-    const car = () => ({ x: carX(), y: roadY(carX()) });
+    const car = () => ({ x: carX(), y: (roadY(carX() - 30 * unit()) + roadY(carX() + 30 * unit())) / 2 });
+    const pace = () => {
+      if (look.hills < 0.5 || stage.calm) return 1;
+      const here = placeOn(carX());
+      const climb = (hump(here + 0.02) - hump(here - 0.02)) / 0.04;
+      return climb > 0 ? 1 - 0.56 * Math.min(1, climb / 6) : 1 + 0.75 * Math.min(1, -climb / 6);
+    };
     const onCar = ({ x, y }) => ({ x: car().x + x * unit(), y: car().y + (y - 11) * unit() });
     const seat = who => onCar(Mazal.coast.SEATS[who]);
     const storeAt = () => ({ x: slide(OUTLET, 1.75), y: floor() });
@@ -471,10 +490,45 @@
       return { points, heart: heart > 0.004 ? Mazal.ours.heartTo(heart, place) : [] };
     };
 
+    const paintTrestle = ctx => {
+      if (look.hills <= 0.003) return;
+      const u = unit();
+      const step = 21 * u;
+      const from = ground() - Math.ceil((ground() + step) / step) * step;
+      ctx.lineCap = 'round';
+      const posts = [];
+      for (let x = from; x <= size.width + step * 2; x += step) posts.push({ x, top: roadY(x), foot: flatY(x) + 2 * u, tall: lift(x) });
+      const beam = (a, b) => {
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      };
+      for (const [color, width, shift] of [['rgba(120,64,66,.3)', 2.1, 1.1], ['#fff4e2', 1.7, 0]]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width * u;
+        ctx.beginPath();
+        posts.forEach((post, i) => {
+          const next = posts[i + 1];
+          if (post.tall > 3 * u) beam({ x: post.x + shift * u, y: post.top }, { x: post.x + shift * u, y: post.foot });
+          if (!next || Math.max(post.tall, next.tall) < 12 * u) return;
+          for (let level = 0; level < 9; level++) {
+            const y = post.foot - (level + 1) * step;
+            const [low, high] = [Math.max(y + step, i % 2 ? next.top : post.top), Math.max(y, i % 2 ? post.top : next.top)];
+            if (low > post.foot + 1 || y + step < Math.min(post.top, next.top)) break;
+            beam({ x: (i % 2 ? next : post).x + shift * u, y: low }, { x: (i % 2 ? post : next).x + shift * u, y: high });
+          }
+        });
+        ctx.stroke();
+      }
+      const rail = [];
+      for (let x = -20; x <= size.width + 20; x += 8) if (lift(x) > 2 * u) rail.push({ x, y: roadY(x) + 5.5 * u });
+      if (rail.length > 1) Mazal.ink.thread(ctx, rail, { width: 1.7 * u, alpha: 0.75, glow: 0 });
+    };
+
     const paintUs = (ctx, now) => {
       const u = unit();
       const road = [];
-      for (let x = -20; x <= size.width + 20; x += 12) road.push({ x, y: roadY(x) });
+      for (let x = -20; x <= size.width + 20; x += look.hills > 0.003 ? 6 : 12) road.push({ x, y: roadY(x) });
+      paintTrestle(ctx);
       Mazal.ink.thread(ctx, road, { width: 3.1 * u, alpha: look.alpha, glow: 0 });
 
       if (look.sitters > 0.003) {
@@ -497,6 +551,7 @@
       Mazal.coast.car(ctx, {
         ...at, unit: u, pitch: Math.atan2(roadY(at.x + 30 * u) - roadY(at.x - 30 * u), 60 * u), roll: look.roll,
         wind, riders: look.sitters > 0.003 || look.stroll > 0.003 ? 0 : look.seated, now, bags: look.bags, tied: look.tied, bounce: wind * Math.sin(now / 64) * 0.7,
+        air: clamp(lift(at.x) / (24 * u), 0, 1), thrill: look.thrill, scare: look.scare,
       });
       if (look.kite > 0.003) {
         const { points, heart } = kitePath(now);
@@ -525,7 +580,7 @@
         ctx.globalCompositeOperation = 'source-over';
       }
     });
-    return { look, slot, far: wide, fromStrip, toStrip, car, unit, grand, onCar, seat, storeAt, sitters, kitePath, getReady, paint, fromVision, stand: people => (paintPeople = people), remove };
+    return { look, slot, pace, along: () => placeOn(carX()), far: wide, fromStrip, toStrip, car, unit, grand, onCar, seat, storeAt, sitters, kitePath, getReady, paint, fromVision, stand: people => (paintPeople = people), remove };
   };
 
   const drive = (film, scope, coast, goal, label) => scope.task(finish => {
@@ -546,7 +601,7 @@
       const left = goal - look.at;
       const going = touch.state.down || alone || (look.at - from) / (goal - from) > ROLLS_ON;
       if (going) set();
-      const wanted = going ? Math.min(CRUISE, left * 1.9 + 0.014) : 0;
+      const wanted = going ? Math.min(CRUISE * coast.pace(), left * 1.9 + 0.014) : 0;
       look.speed = mix(wanted, look.speed, Math.exp(-seconds / (wanted > look.speed ? 0.6 : 0.3)));
       look.at = Math.min(goal, look.at + look.speed * seconds);
       if (hum) hum.set(clamp(0.1 + (0.5 * look.speed) / CRUISE, 0, 1));
@@ -563,6 +618,36 @@
     film.offer(inner, 15000, goAlone);
     return inner.close;
   });
+
+  const upAndDown = async (film, start, coast, show, ride) => {
+    const { sound, stage } = film;
+    const { look } = coast;
+    const reach = async place => {
+      while (coast.along() < place) await start.wait(30);
+    };
+    const mood = (thrill, scare, ms) => {
+      start.to(look, { thrill }, ms, ease.soft);
+      start.to(look, { scare }, ms, ease.soft);
+    };
+    await show(ride.open, 'line');
+    for (let i = 0; i < 4; i++) {
+      await reach(mix(0.21, 0.32, i / 3));
+      sound.star(i + 1);
+      film.buzz(8);
+    }
+    await reach(CREST);
+    mood(1, 1, 200);
+    if (!stage.calm) sound.slip();
+    film.buzz([30, 40, 60]);
+    await reach(AGAIN);
+    mood(1, 0, 320);
+    await show(ride.ticket, 'line');
+    sound.star(5);
+    await reach(LANDED);
+    mood(0, 0, 700);
+    sound.squeeze();
+    film.buzz(14);
+  };
 
   const imagine = (film, scope, coast, label) => scope.task(finish => {
     const { touch, sound, dust, size } = film;
@@ -689,17 +774,28 @@
 
       for (const [i, stop] of text.stops.entries()) {
         const hint = film.say(scope, stop.drive, 'hint', spot.hint);
+        if (stop.ride) scope.to(look, { hills: 1 }, 900, ease.back);
         const setOff = film.branch(scope, async start => {
           while (look.speed < 0.04) await start.wait(60);
           hint.leave();
+          if (stop.ride) {
+            const show = async (message, kind) => {
+              await film.makeWay(start, leaving);
+              leaving = [film.say(scope, message, kind, spot.high)];
+            };
+            await upAndDown(film, start, coast, show, stop.ride);
+            return;
+          }
           leaving.forEach(line => line.leave());
           if (i) return;
           await start.wait(800);
           leaving = [film.say(scope, text.greeting, 'hand', spot.high)];
         });
         await drive(film, scope, coast, i, stop.drive);
+        if (stop.ride) await scope.wait(TICKET);
         setOff.close();
         hint.leave();
+        if (stop.ride) scope.to(look, { hills: 0, thrill: 0, scare: 0 }, 900, ease.inOut);
         leaving.forEach(line => line.leave());
         sound.star(3 + i * 2);
         film.buzz([14, 50, 14]);

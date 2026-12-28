@@ -547,6 +547,21 @@
       if (open) ctx.fill();
       else ctx.stroke();
     }
+    if (look.cheer > 0.02) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(0, 0.2, mix(0.06, 0.13, look.cheer), mix(0.02, 0.14, look.cheer), 0, 0, 7);
+      ctx.fillStyle = '#8c2437';
+      ctx.fill();
+      ctx.clip();
+      ctx.fillStyle = '#ff8b93';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.33, 0.1, 0.07, 0, 0, 7);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
     ctx.beginPath();
     if (look.sad > 0.02) {
       ctx.moveTo(-0.11, 0.2);
@@ -651,11 +666,11 @@
   };
 
   const car = (ctx, look) => {
-    const { x, y, unit, pitch, roll, wind, riders, now, bounce, bags, tied } = look;
+    const { x, y, unit, pitch, roll, wind, riders, now, bounce, bags, tied, air, thrill, scare } = look;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(unit, unit);
-    ctx.fillStyle = 'rgba(70,48,52,.26)';
+    ctx.fillStyle = `rgba(70,48,52,${0.26 * (1 - air)})`;
     ctx.beginPath();
     ctx.ellipse(1, 1, 70, 5, 0, 0, 7);
     ctx.fill();
@@ -670,7 +685,7 @@
         const way = i / 13;
         return { x: her.x + 5 + way * mix(16, 48, wind), y: her.y + 10 + way * mix(15, -6, wind) + Math.sin(now / 95 - way * 7) * 5 * way * (0.25 + wind) };
       });
-      starling(ctx, { x: her.x, y: her.y, size: her.size * riders, who: 'her', turn: 0.06 + nod, open: false, wave: -0.1 - wind * 0.32 });
+      starling(ctx, { x: her.x, y: her.y - thrill * 3, size: her.size * riders * (1 + thrill * 0.12), who: 'her', turn: 0.06 + nod, open: false, wave: mix(-0.1 - wind * 0.32, 0.4 + Math.sin(now / 70) * 0.09, thrill), cheer: thrill });
       Mazal.ink.thread(ctx, flutter, { width: 2.6, alpha: Math.min(1, riders), glow: 0 });
     }
     Mazal.outlet.load(ctx, bags, tied);
@@ -739,7 +754,7 @@
       ctx.save();
       frontWindow(ctx);
       ctx.clip();
-      starling(ctx, { x: him.x, y: him.y, size: him.size * riders, who: 'him', turn: -0.05 - nod, open: true, wave: 0.1 });
+      starling(ctx, { x: him.x + Math.sin(now / 24) * 0.7 * scare, y: him.y, size: him.size * riders, who: 'him', turn: -0.05 - nod, open: true, wave: mix(0.1, 0.7, Math.max(scare, thrill)), sad: scare, cheer: thrill * (1 - scare) });
       ctx.restore();
     }
     for (const pane of [frontWindow, rearWindow]) {
