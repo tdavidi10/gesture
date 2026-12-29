@@ -393,6 +393,7 @@
 
   const PLACES = [
     { paint: losAngeles, mirror: 0.36 },
+    { paint: ctx => Mazal.inn.paintHills(ctx), mirror: 0.3 },
     { paint: malibu, mirror: 0.34 },
     { paint: elMatador, mirror: 0.2 },
     { paint: mugu, mirror: 0.42 },
@@ -449,14 +450,16 @@
     }
   };
 
+  const CROWN = 1.36;
+
   const growPalm = (tall, lean, seed, scale) => {
     const sheet = document.createElement('canvas');
     const half = tall * 0.42;
     sheet.width = Math.ceil(half * 2 * scale);
-    sheet.height = Math.ceil((tall * 1.24 + 8) * scale);
+    sheet.height = Math.ceil((tall * CROWN + 8) * scale);
     const ctx = sheet.getContext('2d');
     ctx.scale(scale, scale);
-    ctx.translate(half, tall * 1.24);
+    ctx.translate(half, tall * CROWN);
     ctx.lineCap = 'round';
     const head = { x: lean * tall, y: -tall };
     const width = tall * 0.024;
@@ -485,7 +488,7 @@
       const low = Math.abs(Math.cos(way));
       frond(ctx, way, tall * (0.25 + roll() * 0.06), tall * (0.035 + low * 0.085), i < 5 ? ['#4f6f4c', '#5b7f55', '#456245'] : ['#5f8453', '#7ea566', '#577a4c']);
     });
-    return { sheet, half, tall: tall * 1.24 };
+    return { sheet, half, tall: tall * CROWN };
   };
 
   const SKIN = {
@@ -1174,5 +1177,6 @@
 
   Mazal.coast = {
     BOX, PLACES, DREAM: [NEEDLE, ARCH, HOLE, STUMP, BLUFF], dice, develop, longPier, growPalm, starling, SEATS, car, pier, lifeguard, boards, agave, umbrella, gull, surfer, seaLions, sail,
+    crag, shape, downward, chisel, tinyPalm,
   };
 })();

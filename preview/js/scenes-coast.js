@@ -7,20 +7,22 @@
   const CRUISE = 0.27;
   const ROLLS_ON = 0.42;
   const BLANKET = 0.29;
-  const DAY = [[-1, 1, 0.5], [0, 1.44, 0.82], [1, 1.24, 0.8], [2, 1.13, 0.5], [3, 1.05, 0.77], [4, 1, 0.72], [5, 0.87, 0.5]];
-  const MATADOR = 2;
-  const OUTLET = 4;
+  const DAY = [[-1, 1, 0.5], [0, 1.44, 0.82], [1, 0.88, 0.24], [2, 1.24, 0.8], [3, 1.13, 0.5], [4, 1.05, 0.77], [5, 1, 0.72], [6, 0.87, 0.5]];
+  const INN = 1;
+  const MATADOR = 3;
+  const OUTLET = 5;
   const DUSK = 0.905;
-  const DIEGO = 5;
+  const DIEGO = 6;
   const ASIDE = 2200;
-  const VEGAS = 6;
+  const VEGAS = 7;
   const SUNSET = 0.735;
   const NIGHT = 0.3;
   const GOLDEN = 0.83;
-  const HUMPS = [[0.36, 0.17, 1], [0.61, 0.125, 0.6], [0.775, 0.07, 0.22]];
-  const CREST = 0.35;
-  const AGAIN = 0.55;
-  const LANDED = 0.8;
+  const ASLEEP = 0.34;
+  const HUMPS = [[1.463, 0.153, 1], [1.688, 0.1125, 0.6], [1.8365, 0.063, 0.22]];
+  const CREST = 1.454;
+  const AGAIN = 1.634;
+  const LANDED = 1.859;
   const TICKET = 1900;
   const BRUSH = 50;
   const PAINTED = 0.62;
@@ -43,13 +45,13 @@
 
   const MIDDLE = [
     { place: 0, x: 96, y: 0.052, paint: (ctx, x, y, unit, now) => Mazal.coast.pier(ctx, x, y, unit * 0.92, now) },
-    { place: 1, x: 128, y: 0.074, paint: (ctx, x, y, unit, now) => Mazal.coast.surfer(ctx, x + Math.sin(now / 4200) * 16 * unit, y, unit, now) },
-    { place: 1, x: -62, y: 0.044, paint: (ctx, x, y, unit) => Mazal.coast.longPier(ctx, x, y, unit) },
-    { place: 2.5, x: 0, y: 0.034, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 1.1, now, ['#fffaf0', '#f4cdb4']) },
-    { place: 1.5, x: 0, y: 0.03, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit, now, ['#ffffff', '#f6e3cb']) },
-    { place: 5, x: -148, y: 0.022, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 0.8, now + 700, ['#fff1dc', '#f5b9a0']) },
-    { place: 5, x: -92, y: 0.04, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 1.15, now, ['#fff6e6', '#f2a48f']) },
-    { place: 5, x: 128, y: 0.062, paint: (ctx, x, y, unit, now) => Mazal.coast.seaLions(ctx, x, y, unit * 0.95, now) },
+    { place: 2, x: 128, y: 0.074, paint: (ctx, x, y, unit, now) => Mazal.coast.surfer(ctx, x + Math.sin(now / 4200) * 16 * unit, y, unit, now) },
+    { place: 2, x: -62, y: 0.044, paint: (ctx, x, y, unit) => Mazal.coast.longPier(ctx, x, y, unit) },
+    { place: 3.5, x: 0, y: 0.034, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 1.1, now, ['#fffaf0', '#f4cdb4']) },
+    { place: 2.5, x: 0, y: 0.03, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit, now, ['#ffffff', '#f6e3cb']) },
+    { place: 6, x: -148, y: 0.022, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 0.8, now + 700, ['#fff1dc', '#f5b9a0']) },
+    { place: 6, x: -92, y: 0.04, paint: (ctx, x, y, unit, now) => Mazal.coast.sail(ctx, x, y, unit * 1.15, now, ['#fff6e6', '#f2a48f']) },
+    { place: 6, x: 128, y: 0.062, paint: (ctx, x, y, unit, now) => Mazal.coast.seaLions(ctx, x, y, unit * 0.95, now) },
   ];
 
   const NEAR = [
@@ -62,42 +64,44 @@
     { place: 0.28, x: 0, y: 0, palm: 0 },
     { place: 0.5, x: 0, y: 0, palm: 1 },
     { place: 0.6, x: 0, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.umbrella(ctx, x, y, unit) },
-    { place: 1, x: -146, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.boards(ctx, x, y, unit) },
-    { place: 1, x: 226, y: 0, palm: 2 },
-    { place: 1.4, x: 0, y: 0, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit) },
-    { place: 1.62, x: 0, y: 0, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit * 0.8) },
-    { place: 2.42, x: 0, y: 0, palm: 2 },
-    { place: 2.6, x: 0, y: 0, palm: 1 },
-    { place: 3, x: -128, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit * 1.05) },
-    { place: 3.35, x: 0, y: 0, palm: 1 },
-    { place: 3.52, x: 0, y: 0, palm: 0 },
-    { place: 4, x: -272, y: 0, palm: 2 },
-    { place: 4, x: 300, y: 0, palm: 1 },
-    { place: 4.62, x: 0, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.lifeguard(ctx, x, y, unit * 1.1) },
-    { place: 5, x: 246, y: 0, palm: 0 },
+    { place: 2, x: -146, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.boards(ctx, x, y, unit) },
+    { place: 2, x: 226, y: 0, palm: 2 },
+    { place: 2.4, x: 0, y: 0, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit) },
+    { place: 2.62, x: 0, y: 0, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit * 0.8) },
+    { place: 3.42, x: 0, y: 0, palm: 2 },
+    { place: 3.6, x: 0, y: 0, palm: 1 },
+    { place: 4, x: -128, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.agave(ctx, x, y, unit * 1.05) },
+    { place: 4.35, x: 0, y: 0, palm: 1 },
+    { place: 4.52, x: 0, y: 0, palm: 0 },
+    { place: 5, x: -272, y: 0, palm: 2 },
+    { place: 5, x: 300, y: 0, palm: 1 },
+    { place: 5.62, x: 0, y: 0.004, paint: (ctx, x, y, unit) => Mazal.coast.lifeguard(ctx, x, y, unit * 1.1) },
+    { place: 6, x: 246, y: 0, palm: 0 },
   ];
 
   const NEON = [
-    { place: 5.4, x: 0, paint: (ctx, x, y, unit) => Mazal.vegas.joshua(ctx, x, y, unit * 1.1) },
-    { place: 5.52, x: 0, paint: (ctx, x, y, unit) => Mazal.vegas.joshua(ctx, x, y, unit * 0.8) },
-    { place: 5.68, x: 0, paint: (ctx, x, y, unit, now) => Mazal.vegas.welcome(ctx, x, y, unit * 1.15, now) },
+    { place: 6.4, x: 0, paint: (ctx, x, y, unit) => Mazal.vegas.joshua(ctx, x, y, unit * 1.1) },
+    { place: 6.52, x: 0, paint: (ctx, x, y, unit) => Mazal.vegas.joshua(ctx, x, y, unit * 0.8) },
+    { place: 6.68, x: 0, paint: (ctx, x, y, unit, now) => Mazal.vegas.welcome(ctx, x, y, unit * 1.15, now) },
   ];
 
   const PALMS = [[232, 0.1, 5], [204, -0.09, 21], [262, 0.05, 9]];
 
   const createCoast = film => {
     const { ink, size, sky, stage } = film;
-    const look = { at: -1, speed: 0, rise: 0, alpha: 1, riders: 1, sitters: 0, kite: 0, string: 1, roll: 0, warm: 0, lines: 0, dream: 0, whole: 0, stroll: 0, seated: 1, park: 0, late: 0, bags: 0, tied: 0, night: 0, hills: 0, thrill: 0, scare: 0 };
+    const look = { at: -1, speed: 0, rise: 0, alpha: 1, riders: 1, sitters: 0, kite: 0, string: 1, roll: 0, warm: 0, lines: 0, dream: 0, whole: 0, stroll: 0, seated: 1, park: 0, late: 0, bags: 0, tied: 0, night: 0, hills: 0, thrill: 0, scare: 0, sleep: 0, wink: 0 };
     const slot = { pull: 0, spins: [0, 1, 3], win: 0, power: 0, finger: null };
     const roll = Mazal.coast.dice(41);
     const specks = Array.from({ length: 54 }, () => ({ x: roll(), y: roll(), size: 0.7 + roll() * 1.6, tone: Math.floor(roll() * 4) }));
     let sheets = [];
     let palms = [];
     let street = null;
+    let inn = null;
     let scale = 0;
 
     const unit = () => size.unit * (size.wide ? 1.2 : 1);
     const grand = () => unit() * (size.wide ? 1.05 : 1.24);
+    const lodge = () => Math.min(grand(), (size.height * (HORIZON + 0.162 - (size.wide ? 0.24 : 0.28)) - 40 * size.unit) / 300);
     const wide = () => Math.min(unit(), (size.height * 0.342 - 84.4 * size.unit - 8) / 178);
     const gap = () => Math.max(640 * wide(), size.width / 2 + BOX.half * wide());
     const sunk = () => (1 - look.rise) * size.height * 0.34;
@@ -112,16 +116,22 @@
         sheets = [];
         palms = [];
         street = null;
+        inn = null;
       }
       if (i === PLACES.length + PALMS.length) {
         street = street || Mazal.outlet.build(grand(), ratio);
+        return;
+      }
+      if (i === PLACES.length + PALMS.length + 1) {
+        inn = inn || Mazal.inn.build(lodge(), ratio);
         return;
       }
       if (i < PLACES.length) sheets[i] = sheets[i] || Mazal.coast.develop(PLACES[i], scale, ratio);
       else palms[i - PLACES.length] = palms[i - PLACES.length] || Mazal.coast.growPalm(PALMS[i - PLACES.length][0] * unit(), PALMS[i - PLACES.length][1], PALMS[i - PLACES.length][2], ratio);
     };
     const getReady = async scope => {
-      const count = PLACES.length + PALMS.length + 1;
+      const count = PLACES.length + PALMS.length + 2;
+      await Promise.race([Mazal.inn.prepare(), scope.wait(1200)]);
       for (let i = 0; i < count; i++) {
         develop((i + PLACES.length) % count);
         await scope.wait(90);
@@ -155,6 +165,10 @@
     const onCar = ({ x, y }) => ({ x: car().x + x * unit(), y: car().y + (y - 11) * unit() });
     const seat = who => onCar(Mazal.coast.SEATS[who]);
     const storeAt = () => ({ x: slide(OUTLET, 1.75), y: floor() });
+    const innAt = () => ({ x: slide(INN, 1.75), y: floor() });
+    const bright = () => 0.8 * look.night * mix(1, 0.7, look.sleep);
+    let paintGuests = () => {};
+    let innLook = () => ({ neon: 0, lamps: 0, room: 0, flip: 0 });
     let paintPeople = ctx => {
       ctx.save();
       ctx.translate(storeAt().x, storeAt().y);
@@ -313,7 +327,7 @@
         ctx.drawImage(sheets[i], x - BOX.half * u, base() - BOX.above * u, BOX.half * 2 * u, (BOX.above + BOX.below) * u);
         ctx.globalAlpha = 1;
       });
-      const flock = slide(3, FAR.birds) + (Math.sin(now / 9000) * 40 + 20) * u;
+      const flock = slide(4, FAR.birds) + (Math.sin(now / 9000) * 40 + 20) * u;
       if (seen(flock, 160 * u)) {
         for (let i = 0; i < 7; i++) {
           const rank = Math.ceil(i / 2);
@@ -322,7 +336,7 @@
           Mazal.coast.gull(ctx, flock + (rank * 21 * side + rank * 7) * u, base() - (190 - rank * 9 - Math.sin(now / 1900) * 5) * u, 10.5 * u, flap, 'rgba(74,60,76,.85)');
         }
       }
-      for (const [place, away, height, span, beat] of [[-1, 60, 96, 11, 0], [-1, 104, 84, 8, 2], [0, 84, 158, 8, 1], [1, -120, 150, 10, 3], [1, -88, 168, 7, 5], [2.4, -30, 150, 9, 2], [2.5, 10, 162, 7, 4], [4.3, 0, 150, 8, 3], [5, -60, 128, 9, 4], [5, -24, 142, 7, 1]]) {
+      for (const [place, away, height, span, beat] of [[-1, 60, 96, 11, 0], [-1, 104, 84, 8, 2], [0, 84, 158, 8, 1], [2, -120, 150, 10, 3], [2, -88, 168, 7, 5], [3.4, -30, 150, 9, 2], [3.5, 10, 162, 7, 4], [5.3, 0, 150, 8, 3], [6, -60, 128, 9, 4], [6, -24, 142, 7, 1]]) {
         const x = slide(place, FAR.birds) + (away + Math.sin(now / 5200 + beat) * 22) * u;
         if (seen(x, 30 * u)) Mazal.coast.gull(ctx, x, base() - (height + Math.sin(now / 2300 + beat) * 6) * u, span * u, Math.sin(now / 330 + beat) * 0.4 * (0.5 + 0.5 * Math.sin(now / 2600 + beat)), 'rgba(58,60,78,.6)');
       }
@@ -338,9 +352,16 @@
       if (look.night <= 0.003) return;
       const u = wide();
       ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = `rgba(24,16,54,${0.8 * look.night})`;
+      ctx.fillStyle = `rgba(24,16,54,${bright()})`;
       ctx.fillRect(0, 0, size.width, size.height);
       ctx.globalCompositeOperation = 'source-over';
+      if (inn && seen(innAt().x, 290 * lodge())) {
+        ctx.save();
+        ctx.translate(innAt().x, innAt().y);
+        ctx.scale(lodge(), lodge());
+        Mazal.inn.lights(ctx, inn, { ...innLook(), now });
+        ctx.restore();
+      }
       const x = slide(VEGAS, 1);
       if (seen(x, BOX.half * u)) {
         ctx.drawImage(sheets[VEGAS], x - BOX.half * u, base() - BOX.above * u, BOX.half * 2 * u, (BOX.above + BOX.below) * u);
@@ -448,6 +469,10 @@
         develop(PLACES.length + PALMS.length);
         ctx.drawImage(street.sheet, store.x - street.left, store.y - street.top, street.wide, street.tall);
         paintPeople(ctx, now);
+      }
+      if (seen(innAt().x, 290 * lodge())) {
+        develop(PLACES.length + PALMS.length + 1);
+        ctx.drawImage(inn.sheet, innAt().x - inn.left, innAt().y - inn.top, inn.wide, inn.tall);
       }
       for (const item of NEAR) {
         const x = slide(item.place, 1.75) + item.x * u;
@@ -570,8 +595,9 @@
       paintLight(ctx, now);
       paintNear(ctx, now);
       paintNight(ctx, now);
-      Mazal.vegas.headlights(ctx, car().x - 64 * unit(), car().y - 21 * unit(), unit(), look.night);
+      Mazal.vegas.headlights(ctx, car().x - 64 * unit(), car().y - 21 * unit(), unit(), Math.max(look.night * (1 - look.sleep), look.wink));
       paintUs(ctx, now);
+      paintGuests(ctx, now);
       paintStroll(ctx, now);
       if (look.warm > 0.01) {
         ctx.globalCompositeOperation = 'source-atop';
@@ -580,7 +606,10 @@
         ctx.globalCompositeOperation = 'source-over';
       }
     });
-    return { look, slot, pace, along: () => placeOn(carX()), far: wide, fromStrip, toStrip, car, unit, grand, onCar, seat, storeAt, sitters, kitePath, getReady, paint, fromVision, stand: people => (paintPeople = people), remove };
+    return { look, slot, pace, along: () => placeOn(carX()), far: wide, fromStrip, toStrip, car, unit, grand, lodge, onCar, seat, storeAt, sitters, kitePath, getReady, paint, fromVision, stand: people => (paintPeople = people), innAt, board: (guests, light) => {
+      paintGuests = guests;
+      innLook = light;
+    }, remove };
   };
 
   const drive = (film, scope, coast, goal, label) => scope.task(finish => {
@@ -631,7 +660,7 @@
     };
     await show(ride.open, 'line');
     for (let i = 0; i < 4; i++) {
-      await reach(mix(0.21, 0.32, i / 3));
+      await reach(mix(1.328, 1.427, i / 3));
       sound.star(i + 1);
       film.buzz(8);
     }
@@ -762,7 +791,7 @@
       const day = scope.each(() => {
         const hour = dayAt(look.at, look.late);
         const near = look.dream * clamp(1 - Math.abs(look.at - MATADOR) * 1.5, 0, 1);
-        Object.assign(sky.dawn, { t: mix(hour.t, GOLDEN, near), sunX: mix(hour.sunX, 0.5, near) });
+        Object.assign(sky.dawn, { t: mix(mix(hour.t, GOLDEN, near), ASLEEP, look.sleep), sunX: mix(hour.sunX, 0.5, near) });
       });
 
       scope.to(look, { rise: 1 }, 2600, ease.out);
@@ -797,11 +826,15 @@
         hint.leave();
         if (stop.ride) scope.to(look, { hills: 0, thrill: 0, scare: 0 }, 900, ease.inOut);
         leaving.forEach(line => line.leave());
-        sound.star(3 + i * 2);
+        sound.star(Math.min(13, 3 + i * 2));
         film.buzz([14, 50, 14]);
         await scope.wait(350);
         if (stop.dream) {
           leaving = await dreamUp(film, scope, coast, stop);
+          continue;
+        }
+        if (stop.inn) {
+          leaving = await Mazal.stayAtInn(film, scope, coast, stop);
           continue;
         }
         if (stop.shop) {
